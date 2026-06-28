@@ -1,0 +1,11 @@
+{
+  "name": "ai-combo-tool",
+  "version": "1.0.0",
+  "description": "AI 搭档推荐助手 - 单文件 HTML 应用",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.js",
+    "split": "node scripts/split.js",
+    "start": "npx live-server . --port=3000"
+  }
+}

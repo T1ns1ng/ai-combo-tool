@@ -1,0 +1,2430 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 搭档推荐助手</title>
+<style>
+/* ========== Reset & Variables ========== */
+:root {
+  --blue: #2563eb;
+  --blue-light: #eff6ff;
+  --green: #16a34a;
+  --green-light: #f0fdf4;
+  --orange: #ea580c;
+  --orange-light: #fff7ed;
+  --gray-50: #f9fafb;
+  --gray-100: #f3f4f6;
+  --gray-200: #e5e7eb;
+  --gray-300: #d1d5db;
+  --gray-500: #6b7280;
+  --gray-700: #374151;
+  --gray-900: #111827;
+  --radius: 12px;
+  --radius-lg: 16px;
+  --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.06);
+  --shadow-md: 0 4px 6px -1px rgba(0,0,0,.07), 0 2px 4px -2px rgba(0,0,0,.05);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  background: var(--gray-50);
+  color: var(--gray-900);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app-container {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 16px;
+  min-height: 100vh;
+}
+
+/* ========== Header ========== */
+.app-header {
+  text-align: center;
+  padding: 24px 0 16px;
+}
+.app-header h1 { font-size: 1.5rem; font-weight: 700; }
+.app-header p { color: var(--gray-500); font-size: .875rem; margin-top: 4px; }
+
+/* ========== Search Box ========== */
+.search-box {
+  position: relative;
+  margin-bottom: 16px;
+}
+.search-box input {
+  width: 100%;
+  padding: 14px 48px 14px 16px;
+  border: 2px solid var(--gray-200);
+  border-radius: var(--radius-lg);
+  font-size: 1rem;
+  outline: none;
+  transition: border-color .15s;
+  background: #fff;
+}
+.search-box input:focus { border-color: var(--blue); }
+.search-box .search-icon {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.25rem;
+  color: var(--gray-500);
+  pointer-events: none;
+}
+
+/* ========== Search Suggestions ========== */
+.search-suggestions {
+  position: absolute;
+  top: 100%;
+  left: 0; right: 0;
+  background: #fff;
+  border: 1px solid var(--gray-200);
+  border-top: none;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  max-height: 360px;
+  overflow-y: auto;
+  z-index: 50;
+  display: none;
+}
+.search-suggestions.open { display: block; }
+.suggestion-group-label {
+  padding: 8px 16px 4px;
+  font-size: .6875rem;
+  font-weight: 600;
+  color: var(--gray-500);
+  text-transform: uppercase;
+  letter-spacing: .5px;
+}
+.suggestion-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  cursor: pointer;
+  transition: background .1s;
+  font-size: .875rem;
+}
+.suggestion-item:hover,
+.suggestion-item.active {
+  background: var(--blue-light);
+}
+.suggestion-item .sug-name { font-weight: 500; }
+.suggestion-item .sug-meta {
+  font-size: .75rem;
+  color: var(--gray-500);
+  white-space: nowrap;
+  margin-left: 12px;
+}
+
+/* ========== Quick Tags ========== */
+.quick-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.quick-tag {
+  padding: 8px 16px;
+  border-radius: 100px;
+  background: #fff;
+  border: 1px solid var(--gray-200);
+  font-size: .875rem;
+  cursor: pointer;
+  transition: all .15s;
+  white-space: nowrap;
+}
+.quick-tag:hover { border-color: var(--blue); color: var(--blue); }
+.quick-tag:active { background: var(--blue-light); }
+
+/* ========== Divider ========== */
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 24px 0;
+  color: var(--gray-300);
+  font-size: .75rem;
+}
+.divider::before, .divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--gray-200);
+}
+
+/* ========== Cards ========== */
+.card {
+  background: #fff;
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: var(--shadow);
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: all .15s;
+}
+.card:hover { box-shadow: var(--shadow-md); }
+.card.selected {
+  border-color: var(--blue);
+  background: var(--blue-light);
+}
+
+/* ========== Questionnaire Entry ========== */
+.questionnaire-entry {
+  text-align: center;
+}
+.questionnaire-entry .card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: center;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+/* ========== Step Indicator ========== */
+.step-indicator {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+.step-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--gray-200);
+  transition: background .15s;
+}
+.step-dot.active { background: var(--blue); }
+.step-dot.done { background: var(--green); }
+
+/* ========== Questionnaire Options ========== */
+.questionnaire-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  text-align: center;
+  margin-bottom: 16px;
+}
+.options-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.option-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.option-card .icon { font-size: 1.5rem; }
+.option-card .label { font-weight: 500; }
+
+/* ========== Results ========== */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--gray-500);
+  font-size: .875rem;
+  cursor: pointer;
+  margin-bottom: 16px;
+  border: none;
+  background: none;
+  padding: 4px 0;
+}
+.back-link:hover { color: var(--blue); }
+
+.result-header { margin-bottom: 20px; }
+.result-header h2 { font-size: 1.25rem; }
+.result-header .cost-badge {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 4px 12px;
+  border-radius: 100px;
+  font-size: .875rem;
+  font-weight: 500;
+  background: var(--blue-light);
+  color: var(--blue);
+}
+
+.workflow-card {
+  background: #fff;
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow);
+  border-left: 4px solid var(--blue);
+}
+.workflow-card .step-num {
+  font-size: .75rem;
+  color: var(--gray-500);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.workflow-card .step-desc {
+  font-weight: 600;
+  margin: 4px 0;
+}
+.workflow-card .tool-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: .875rem;
+  color: var(--blue);
+}
+.workflow-card .reason {
+  font-size: .8125rem;
+  color: var(--gray-500);
+  margin-top: 4px;
+}
+
+/* ========== Badges ========== */
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 100px;
+  font-size: .75rem;
+  font-weight: 500;
+}
+.badge-free { background: var(--green-light); color: var(--green); }
+.badge-paid { background: var(--blue-light); color: var(--blue); }
+.badge-vpn  { background: var(--orange-light); color: var(--orange); }
+
+/* ========== Buttons ========== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 20px;
+  border-radius: var(--radius);
+  font-size: .875rem;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  transition: all .15s;
+}
+.btn-primary { background: var(--blue); color: #fff; }
+.btn-primary:hover { opacity: .9; }
+.btn-outline {
+  background: #fff;
+  color: var(--blue);
+  border: 1px solid var(--blue);
+}
+.btn-outline:hover { background: var(--blue-light); }
+.btn-group { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+
+/* ========== Alternatives ========== */
+.alt-section { margin-top: 20px; }
+.alt-toggle {
+  width: 100%;
+  padding: 12px;
+  background: var(--gray-50);
+  border: 1px dashed var(--gray-300);
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-size: .875rem;
+  color: var(--gray-500);
+  text-align: center;
+}
+.alt-toggle:hover { border-color: var(--blue); color: var(--blue); }
+.alt-content { display: none; margin-top: 12px; }
+.alt-content.open { display: block; }
+.alt-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: #fff;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  margin-bottom: 8px;
+  font-size: .875rem;
+}
+
+/* ========== Also Useful ========== */
+.also-useful { margin-top: 24px; }
+.also-useful h3 { font-size: .9375rem; margin-bottom: 10px; color: var(--gray-700); }
+.also-scroll {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  -webkit-overflow-scrolling: touch;
+}
+.also-card {
+  flex: 0 0 auto;
+  min-width: 160px;
+  background: #fff;
+  padding: 14px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.also-card .tool-name { font-weight: 600; font-size: .875rem; }
+.also-card .tool-desc { font-size: .75rem; color: var(--gray-500); margin-top: 4px; }
+
+/* ========== Toast ========== */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--gray-900);
+  color: #fff;
+  padding: 10px 24px;
+  border-radius: 100px;
+  font-size: .875rem;
+  opacity: 0;
+  transition: opacity .2s;
+  pointer-events: none;
+  z-index: 100;
+}
+.toast.show { opacity: 1; }
+
+/* ========== Comparison Table ========== */
+.compare-section { margin-top: 20px; }
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .8125rem;
+  background: #fff;
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.compare-table th {
+  background: var(--gray-50);
+  padding: 10px 12px;
+  text-align: left;
+  font-weight: 600;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--gray-200);
+}
+.compare-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--gray-100);
+  vertical-align: top;
+}
+.compare-table tr:last-child td { border-bottom: none; }
+.compare-table .col-name { font-weight: 600; min-width: 110px; }
+.compare-table .col-cost { white-space: nowrap; }
+.compare-table .col-strength { color: var(--gray-700); font-size: .75rem; }
+.compare-table .highlight-row { background: var(--blue-light); }
+
+.compare-toggle {
+  width: 100%;
+  padding: 10px;
+  background: var(--gray-50);
+  border: 1px dashed var(--gray-300);
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-size: .875rem;
+  color: var(--gray-500);
+  text-align: center;
+  margin-top: 10px;
+}
+.compare-toggle:hover { border-color: var(--blue); color: var(--blue); }
+.compare-content { display: none; margin-top: 12px; overflow-x: auto; }
+.compare-content.open { display: block; }
+
+/* ========== Cost Breakdown ========== */
+.cost-breakdown { margin-top: 8px; }
+.cost-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  font-size: .8125rem;
+}
+.cost-item + .cost-item { border-top: 1px solid var(--gray-100); }
+.cost-total {
+  font-weight: 600;
+  padding-top: 8px;
+  margin-top: 4px;
+  border-top: 2px solid var(--gray-200);
+}
+
+/* ========== Empty / No Results ========== */
+.empty-state {
+  text-align: center;
+  padding: 48px 16px;
+  color: var(--gray-500);
+}
+.empty-state .empty-icon { font-size: 3rem; margin-bottom: 12px; }
+.empty-state p { margin-bottom: 16px; }
+
+/* ========== Utility ========== */
+.hidden { display: none !important; }
+.section-title { font-size: 1rem; font-weight: 600; margin-bottom: 12px; }
+
+/* ========== Scenario List (for partial match) ========== */
+.scenario-list { display: flex; flex-direction: column; gap: 8px; }
+.scenario-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  background: #fff;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}
+.scenario-item:hover { box-shadow: var(--shadow-md); }
+.scenario-item .scenario-name { font-weight: 500; }
+.scenario-item .scenario-tags { font-size: .75rem; color: var(--gray-500); }
+
+/* ========== Responsive ========== */
+@media (max-width: 480px) {
+  .app-container { padding: 12px; }
+  .app-header { padding: 16px 0 12px; }
+  .app-header h1 { font-size: 1.25rem; }
+}
+
+/* ========== Theme Toggle ========== */
+.theme-toggle {
+  position: absolute;
+  top: 16px; right: 16px;
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--gray-200);
+  background: #fff;
+  cursor: pointer;
+  font-size: 1.125rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all .15s;
+  z-index: 10;
+}
+.theme-toggle:hover { border-color: var(--blue); }
+
+/* ========== Dark Mode ========== */
+[data-theme="dark"] {
+  --gray-50: #1a1a2e;
+  --gray-100: #16213e;
+  --gray-200: #2a2a4a;
+  --gray-300: #3d3d5c;
+  --gray-500: #8888aa;
+  --gray-700: #bbbbcc;
+  --gray-900: #e0e0e0;
+  --blue: #60a5fa;
+  --blue-light: #1e3a5f;
+  --green: #4ade80;
+  --green-light: #14532d;
+  --orange: #fb923c;
+  --orange-light: #431407;
+  --shadow: 0 1px 3px rgba(0,0,0,.3);
+  --shadow-md: 0 4px 6px rgba(0,0,0,.4);
+}
+[data-theme="dark"] body { background: #0f0f23; }
+[data-theme="dark"] .card,
+[data-theme="dark"] .search-box input,
+[data-theme="dark"] .alt-item,
+[data-theme="dark"] .also-card,
+[data-theme="dark"] .scenario-item,
+[data-theme="dark"] .compare-table,
+[data-theme="dark"] .workflow-card { background: #1a1a2e; }
+[data-theme="dark"] .compare-table th { background: #16213e; }
+[data-theme="dark"] .compare-toggle,
+[data-theme="dark"] .alt-toggle { background: #16213e; }
+[data-theme="dark"] .theme-toggle { background: #1a1a2e; border-color: #2a2a4a; }
+[data-theme="dark"] .search-box input { color: #e0e0e0; }
+[data-theme="dark"] .search-box input::placeholder { color: #6b7280; }
+[data-theme="dark"] .search-suggestions { background: #1a1a2e; border-color: #2a2a4a; }
+[data-theme="dark"] .suggestion-item:hover,
+[data-theme="dark"] .suggestion-item.active { background: #1e3a5f; }
+[data-theme="dark"] .quick-tag { background: #1a1a2e; border-color: #2a2a4a; }
+[data-theme="dark"] mark { color: #000; }
+
+/* ========== View Transitions ========== */
+#app { animation: fadeIn .25s ease; }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+<body>
+<div class="app-container" id="app">
+  <!-- Views will be rendered here by JS -->
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ========== DATA LAYER ==========
+const PLATFORMS = [
+  // === 通用对话 / 聊天 ===
+  { id:"deepseek-web", name:"DeepSeek 网页版", vendor:"深度求索", category:"通用对话",
+    free:"免费（每日限次）", strengths:["推理顶尖","1M上下文","中文好","代码强"],
+    tags:["编程","写作","阅读","数学","推理"], cost:"free", access:"direct",
+    url:"https://chat.deepseek.com" },
+  { id:"doubao", name:"豆包", vendor:"字节跳动", category:"通用对话",
+    free:"完全免费无限次", strengths:["表达自然","30+模板","多模态","网感强"],
+    tags:["日常对话","内容创作","轻量办公","多模态"], cost:"free", access:"direct",
+    url:"https://www.doubao.com" },
+  { id:"kimi", name:"Kimi", vendor:"月之暗面", category:"通用对话",
+    free:"免费（单文档≤5万字）", strengths:["超长上下文","论文处理","文档分析"],
+    tags:["阅读","论文","长文","文献综述"], cost:"free", access:"direct",
+    url:"https://kimi.moonshot.cn" },
+  { id:"tongyi-qwen", name:"通义千问", vendor:"阿里云", category:"通用对话",
+    free:"免费（日5000万tokens API）", strengths:["千万字文档","代码能力强","阿里生态"],
+    tags:["编程","文档处理","电商"], cost:"free", access:"direct",
+    url:"https://tongyi.aliyun.com" },
+  { id:"ernie-bot", name:"文心一言", vendor:"百度", category:"通用对话",
+    free:"免费（ERNIE-Speed）", strengths:["搜索增强","事实性强","百度生态"],
+    tags:["知识问答","搜索","中文创作"], cost:"free", access:"direct",
+    url:"https://yiyan.baidu.com" },
+  { id:"zhipu-glm", name:"智谱清言", vendor:"智谱AI", category:"通用对话",
+    free:"GLM-4-Flash完全免费", strengths:["联网搜索","可微调","学术背景"],
+    tags:["客服","内容生成","研究"], cost:"free", access:"direct",
+    url:"https://chatglm.cn" },
+  { id:"hunyuan", name:"腾讯混元", vendor:"腾讯", category:"通用对话",
+    free:"免费（日300万tokens API）", strengths:["微信生态","多模态"],
+    tags:["社交","多模态","微信"], cost:"free", access:"direct",
+    url:"https://hunyuan.tencent.com" },
+  { id:"iflytek-spark", name:"讯飞星火", vendor:"科大讯飞", category:"通用对话",
+    free:"免费（Token不限量）", strengths:["语音交互强","教育场景深"],
+    tags:["教育","办公","语音"], cost:"free", access:"direct",
+    url:"https://xinghuo.xfyun.cn" },
+  { id:"baichuan", name:"百川智能", vendor:"百川智能", category:"通用对话",
+    free:"免费（API免费额度）", strengths:["医疗","法律垂直领域"],
+    tags:["医疗","法律","垂直行业"], cost:"free", access:"direct",
+    url:"https://www.baichuan-ai.com" },
+  { id:"yi-01", name:"零一万物 Yi", vendor:"零一万物", category:"通用对话",
+    free:"免费（API免费额度）", strengths:["开源模型性能好"],
+    tags:["研究","开源"], cost:"free", access:"direct",
+    url:"https://www.lingyiwanwu.com" },
+  { id:"nano-ai", name:"纳米AI", vendor:"360", category:"通用对话",
+    free:"免费（日10次搜索）", strengths:["多模型聚合","可切换模型"],
+    tags:["多模型","轻量"], cost:"free", access:"direct",
+    url:"https://www.nano.cn" },
+  { id:"sensechat", name:"商量 SenseChat", vendor:"商汤科技", category:"通用对话",
+    free:"3月1000万tokens", strengths:["多模态","视觉能力强"],
+    tags:["图文理解","视觉问答"], cost:"free", access:"direct",
+    url:"https://chat.sensetime.com" },
+  { id:"tencent-yuanbao", name:"腾讯元宝", vendor:"腾讯", category:"通用对话",
+    free:"免费", strengths:["一站式","微信生态深度","搜索+文档+PPT"],
+    tags:["搜索","文档","PPT","微信"], cost:"free", access:"direct",
+    url:"https://yuanbao.tencent.com" },
+  { id:"quark-ai", name:"夸克 AI", vendor:"阿里", category:"通用对话",
+    free:"免费（下载有限额）", strengths:["AI超级框","搜索+PPT+翻译+生图一体"],
+    tags:["搜索","PPT","翻译","生图"], cost:"free", access:"direct",
+    url:"https://quark.cn" },
+
+  // === AI 搜索 / 研究 ===
+  { id:"metaso", name:"秘塔AI 搜索", vendor:"秘塔科技", category:"AI搜索",
+    free:"免费", strengths:["中文搜索最强","无广告","结构化答案","引用来源"],
+    tags:["搜索","调研","学术","法律"], cost:"free", access:"direct",
+    url:"https://metaso.cn" },
+  { id:"quark-search", name:"夸克 AI 搜索", vendor:"阿里", category:"AI搜索",
+    free:"免费", strengths:["MAU1.48亿","学术搜索","知网/维普接入"],
+    tags:["搜索","学术"], cost:"free", access:"direct",
+    url:"https://quark.cn" },
+  { id:"tiangong-ai", name:"天工AI", vendor:"昆仑万维", category:"AI搜索",
+    free:"免费（几乎耗尽积分）", strengths:["三种搜索模式","图文并茂"],
+    tags:["搜索","深度搜索"], cost:"free", access:"direct",
+    url:"https://www.tiangong.cn" },
+  { id:"yuanbao-search", name:"腾讯元宝 搜索", vendor:"腾讯", category:"AI搜索",
+    free:"免费", strengths:["独家搜索微信公众号/视频号","知乎"],
+    tags:["搜索","微信","知乎"], cost:"free", access:"direct",
+    url:"https://yuanbao.tencent.com" },
+  { id:"zhihu-zhida", name:"知乎直答", vendor:"知乎", category:"AI搜索",
+    free:"免费", strengths:["知乎社区内容深度搜索"],
+    tags:["搜索","知识问答","社区"], cost:"free", access:"direct",
+    url:"https://www.zhihu.com" },
+  { id:"baidu-ai-search", name:"百度 AI 搜索", vendor:"百度", category:"AI搜索",
+    free:"免费", strengths:["传统搜索升级","PC端全量AI"],
+    tags:["搜索","综合"], cost:"free", access:"direct",
+    url:"https://www.baidu.com" },
+  { id:"perplexity", name:"Perplexity", vendor:"海外", category:"AI搜索",
+    free:"5次/4h Pro", strengths:["英文搜索强","带引用"],
+    tags:["搜索","英文","学术"], cost:"free", access:"vpn",
+    url:"https://www.perplexity.ai" },
+  { id:"ima-kb", name:"IMA 知识库", vendor:"腾讯", category:"AI搜索",
+    free:"免费", strengths:["文档整理分类","DeepSeek驱动","共享知识库"],
+    tags:["知识管理","文档","团队"], cost:"free", access:"direct",
+    url:"https://ima.qq.com" },
+
+  // === AI 编程 / 代码 Agent ===
+  { id:"codebuddy", name:"CodeBuddy", vendor:"腾讯云", category:"AI编程",
+    free:"永久免费", strengths:["Craft智能体","20+文件工程级生成","微信生态"],
+    tags:["编程","微信开发","小程序"], cost:"free", access:"direct",
+    url:"https://codebuddy.tencent.com" },
+  { id:"tongyi-lingma", name:"通义灵码", vendor:"阿里云", category:"AI编程",
+    free:"个人永久免费", strengths:["2000万+下载","200+语言","阿里云生态"],
+    tags:["编程","阿里云","多语言"], cost:"free", access:"direct",
+    url:"https://tongyi.aliyun.com/lingma" },
+  { id:"comate", name:"文心快码 Comate", vendor:"百度", category:"AI编程",
+    free:"免费试用30天", strengths:["Figma→代码","中文提示词精度92%"],
+    tags:["编程","前端","设计稿转代码"], cost:"free", access:"direct",
+    url:"https://comate.baidu.com" },
+  { id:"trae", name:"Trae", vendor:"字节跳动", category:"AI编程",
+    free:"完全免费", strengths:["AI原生IDE","Builder模式","多模态"],
+    tags:["编程","前端","需求驱动"], cost:"free", access:"direct",
+    url:"https://www.trae.ai" },
+  { id:"marscode", name:"豆包 MarsCode", vendor:"字节跳动", category:"AI编程",
+    free:"免费版", strengths:["云IDE","100+语言","飞书生态"],
+    tags:["编程","轻量","飞书"], cost:"free", access:"direct",
+    url:"https://www.marscode.cn" },
+  { id:"iflycode", name:"iFlyCode", vendor:"科大讯飞", category:"AI编程",
+    free:"个人版免费", strengths:["中文提示词精准","语音→代码"],
+    tags:["编程","语音"], cost:"free", access:"direct",
+    url:"https://iflycode.xfyun.cn" },
+  { id:"codearts", name:"华为 CodeArts", vendor:"华为云", category:"AI编程",
+    free:"个人版免费基础", strengths:["鸿蒙适配","嵌入式代码生成92%"],
+    tags:["编程","鸿蒙","嵌入式"], cost:"free", access:"direct",
+    url:"https://www.huaweicloud.com" },
+  { id:"codegeex", name:"CodeGeeX", vendor:"智谱AI", category:"AI编程",
+    free:"开源免费 Apache2.0", strengths:["130+语言互译","本地部署","内存低至2GB"],
+    tags:["编程","本地部署","隐私"], cost:"free", access:"direct",
+    url:"https://codegeex.cn" },
+  { id:"aixcoder", name:"aiXcoder", vendor:"aiXcoder", category:"AI编程",
+    free:"个人版免费", strengths:["Java/Python/Go优化","响应<0.5秒"],
+    tags:["编程","Java","Python","Go"], cost:"free", access:"direct",
+    url:"https://www.aixcoder.com" },
+  { id:"iflow-cli", name:"iFlow CLI", vendor:"星流AI", category:"AI编程",
+    free:"完全免费", strengths:["终端AI助手","Kimi K2/Qwen Coder/GLM多模型"],
+    tags:["编程","CLI","终端"], cost:"free", access:"direct",
+    url:"https://iflow.cn" },
+  { id:"claude-code", name:"Claude Code", vendor:"Anthropic", category:"AI编程",
+    free:"需订阅/API付费", strengths:["最强Agent框架","代码库导航","终端操作","Skills生态"],
+    tags:["编程","Agent","重构","工程"], cost:"high", access:"proxy",
+    url:"https://claude.ai" },
+  { id:"cursor", name:"Cursor", vendor:"Cursor Inc", category:"AI编程",
+    free:"免费版有限/订阅$20/月", strengths:["AI原生编辑器","Tab补全","Agent模式"],
+    tags:["编程","编辑器","中大型项目"], cost:"medium", access:"proxy",
+    url:"https://cursor.sh" },
+  { id:"github-copilot", name:"GitHub Copilot", vendor:"Microsoft", category:"AI编程",
+    free:"免费版有限/订阅$10/月", strengths:["最大用户基数","多IDE","GitHub生态"],
+    tags:["编程","通用","PR"], cost:"cheap", access:"direct",
+    url:"https://github.com/features/copilot" },
+  { id:"windsurf", name:"Windsurf", vendor:"Codeium", category:"AI编程",
+    free:"免费版有限", strengths:["Cascade模式","多文件上下文感知"],
+    tags:["编程","多文件编辑"], cost:"free", access:"proxy",
+    url:"https://windsurf.com" },
+  { id:"cline", name:"Cline", vendor:"开源社区", category:"AI编程",
+    free:"开源免费", strengths:["VS Code插件","接入任意API","成本控制"],
+    tags:["编程","自定义模型","开源"], cost:"free", access:"direct",
+    url:"https://cline.bot" },
+
+  // === AI 办公 / PPT ===
+  { id:"tongyi-ppt", name:"通义千问 PPT", vendor:"阿里", category:"PPT生成",
+    free:"免费下载源文件", strengths:["一句话生成","模板简约欧美风"],
+    tags:["PPT","快速生成"], cost:"free", access:"direct",
+    url:"https://tongyi.aliyun.com" },
+  { id:"zhipu-ppt", name:"智谱清言 PPT", vendor:"智谱AI", category:"PPT生成",
+    free:"免费下载", strengths:["公众号链接→PPT","文件→PPT","内容填充质量高"],
+    tags:["PPT","文章转PPT"], cost:"free", access:"direct",
+    url:"https://chatglm.cn" },
+  { id:"coze-ppt", name:"扣子空间 PPT", vendor:"字节跳动", category:"PPT生成",
+    free:"免费下载", strengths:["设计+代码双模式","支持10个附件"],
+    tags:["PPT","多源材料"], cost:"free", access:"direct",
+    url:"https://www.coze.cn" },
+  { id:"kimi-ppt", name:"Kimi PPT 助手", vendor:"月之暗面", category:"PPT生成",
+    free:"免费下载", strengths:["30秒大纲","1分钟PPT","100+模板"],
+    tags:["PPT","快速生成"], cost:"free", access:"direct",
+    url:"https://kimi.moonshot.cn" },
+  { id:"iflytek-zhiwen", name:"讯飞智文", vendor:"科大讯飞", category:"PPT生成",
+    free:"免费生成（下载付费）", strengths:["生成速度快","排版配图完成度高"],
+    tags:["PPT","初稿"], cost:"cheap", access:"direct",
+    url:"https://zhiwen.xfyun.cn" },
+  { id:"gamma", name:"Gamma.ai", vendor:"海外", category:"PPT生成",
+    free:"400 AI credits免费", strengths:["AI原生PPT","设计感强","可导出PPTX"],
+    tags:["PPT","设计感","西式"], cost:"free", access:"vpn",
+    url:"https://gamma.app" },
+  { id:"quark-ppt", name:"夸克 PPT", vendor:"阿里", category:"PPT生成",
+    free:"10次免费下载", strengths:["与夸克搜索/文档联动"],
+    tags:["PPT","综合办公"], cost:"free", access:"direct",
+    url:"https://quark.cn" },
+  { id:"wps-ai", name:"WPS AI", vendor:"金山", category:"PPT生成",
+    free:"有限免费体验", strengths:["WPS深度集成","中文模板丰富"],
+    tags:["PPT","WPS"], cost:"free", access:"direct",
+    url:"https://www.wps.cn" },
+  { id:"islide-ai", name:"iSlide AI", vendor:"iSlide", category:"PPT生成",
+    free:"有限免费", strengths:["PPT插件","海量模板"],
+    tags:["PPT","PowerPoint"], cost:"free", access:"direct",
+    url:"https://www.islide.cc" },
+  { id:"canva-ai", name:"Canva AI", vendor:"海外", category:"PPT生成",
+    free:"有限免费", strengths:["模板极丰富","中文支持好"],
+    tags:["PPT","设计","平面设计"], cost:"free", access:"direct",
+    url:"https://www.canva.cn" },
+  // 文档处理
+  { id:"kimi-doc", name:"Kimi 长文档", vendor:"月之暗面", category:"文档处理",
+    free:"免费", strengths:["20万字+长文档解析","论文框架","提取参考文献"],
+    tags:["文档","论文","阅读"], cost:"free", access:"direct",
+    url:"https://kimi.moonshot.cn" },
+  { id:"tongyi-doc", name:"通义千问 文档", vendor:"阿里云", category:"文档处理",
+    free:"免费", strengths:["千万字超长文档"],
+    tags:["文档","超长文档"], cost:"free", access:"direct",
+    url:"https://tongyi.aliyun.com" },
+  { id:"yuanbao-doc", name:"腾讯元宝 文档", vendor:"腾讯", category:"文档处理",
+    free:"免费", strengths:["多文档对比","一键转PPT","微信内容整合"],
+    tags:["文档","对比","微信"], cost:"free", access:"direct",
+    url:"https://yuanbao.tencent.com" },
+
+  // === AI 写作 / 润色 ===
+  { id:"volcano-writing", name:"火山写作", vendor:"字节跳动", category:"AI写作",
+    free:"完全免费", strengths:["纠错润色","主题生成","联网追踪","Chrome插件"],
+    tags:["写作","职场","文案"], cost:"free", access:"direct",
+    url:"https://www.volcano-write.com" },
+  { id:"metaso-xiezuo", name:"秘塔写作猫", vendor:"秘塔科技", category:"AI写作",
+    free:"5000字/日", strengths:["智能续写","语法纠错95%+","20+文体","降重"],
+    tags:["写作","润色","论文","降重"], cost:"free", access:"direct",
+    url:"https://xiezuocat.com" },
+  { id:"biling-ai", name:"笔灵AI", vendor:"笔灵", category:"AI写作",
+    free:"免费有限（高级¥129/月）", strengths:["710学科","6000-40000字长文","降AI痕迹"],
+    tags:["写作","学术","长文","降重"], cost:"medium", access:"direct",
+    url:"https://www.bilingai.com" },
+  { id:"qianbi-ai", name:"千笔AI", vendor:"千笔", category:"AI写作",
+    free:"免费大纲", strengths:["10-30分钟出论文初稿","图表/公式/代码","40篇真实参考文献"],
+    tags:["写作","论文","学术"], cost:"cheap", access:"direct",
+    url:"https://www.qianbi.ai" },
+  { id:"effidit", name:"Effidit", vendor:"腾讯", category:"AI写作",
+    free:"免费", strengths:["智能补全","学术润色"],
+    tags:["写作","学术","英文"], cost:"free", access:"direct",
+    url:"https://effidit.qq.com" },
+  { id:"deepl-write", name:"DeepL Write", vendor:"DeepL", category:"AI写作",
+    free:"有限免费", strengths:["多语言润色","英语写作强"],
+    tags:["写作","英文","润色"], cost:"free", access:"vpn",
+    url:"https://www.deepl.com/write" },
+
+  // === AI 工作流 / Bot 搭建 ===
+  { id:"coze", name:"扣子 Coze", vendor:"字节跳动", category:"工作流Bot",
+    free:"日3000次请求", strengths:["多模型聚合","插件丰富","多渠道发布"],
+    tags:["Bot","自动化","工作流"], cost:"free", access:"direct",
+    url:"https://www.coze.cn" },
+  { id:"dify", name:"Dify", vendor:"开源社区", category:"工作流Bot",
+    free:"开源免费+云端免费版", strengths:["开源可私有部署","RAG Pipeline","可视化工作流"],
+    tags:["Bot","私有化","RAG","工作流"], cost:"free", access:"direct",
+    url:"https://dify.ai" },
+  { id:"bailian", name:"百炼", vendor:"阿里云", category:"工作流Bot",
+    free:"免费额度", strengths:["阿里云AI Agent平台","企业级"],
+    tags:["Agent","阿里云","企业"], cost:"free", access:"direct",
+    url:"https://bailian.aliyun.com" },
+  { id:"wenxin-agent", name:"文心智能体", vendor:"百度", category:"工作流Bot",
+    free:"免费", strengths:["百度生态Agent"],
+    tags:["Agent","百度"], cost:"free", access:"direct",
+    url:"https://agents.baidu.com" },
+  { id:"yuanqi", name:"腾讯元器", vendor:"腾讯", category:"工作流Bot",
+    free:"免费", strengths:["微信/企微整合Agent"],
+    tags:["Agent","微信","企微"], cost:"free", access:"direct",
+    url:"https://yuanqi.tencent.com" },
+
+  // === AI 图像 / 设计 ===
+  { id:"jimeng", name:"即梦AI", vendor:"字节跳动", category:"AI图像",
+    free:"日送66积分", strengths:["中文文字生成最好","Seedream3.0","剪映生态","月活5400万"],
+    tags:["生图","中文海报","封面","短视频配图"], cost:"free", access:"direct",
+    url:"https://jimeng.jianying.com" },
+  { id:"doubao-draw", name:"豆包绘图", vendor:"字节跳动", category:"AI图像",
+    free:"无限免费", strengths:["免费无限制","入门友好"],
+    tags:["生图","入门"], cost:"free", access:"direct",
+    url:"https://www.doubao.com" },
+  { id:"tongyi-wanxiang", name:"通义万相", vendor:"阿里云", category:"AI图像",
+    free:"新用户免费额度", strengths:["国风强","中文提示词精准","WAN模型开源"],
+    tags:["生图","国风","古风"], cost:"free", access:"direct",
+    url:"https://tongyi.aliyun.com/wanxiang" },
+  { id:"wxyg", name:"文心一格", vendor:"百度", category:"AI图像",
+    free:"完全免费", strengths:["国风/二次元风格丰富"],
+    tags:["生图","国风","二次元"], cost:"free", access:"direct",
+    url:"https://yige.baidu.com" },
+  { id:"liblibai", name:"LiblibAI", vendor:"奇点星宇", category:"AI图像",
+    free:"有限免费", strengths:["国内最大AI图像模型社区","10万+原创模型","基于SD"],
+    tags:["生图","SD","模型社区","专业"], cost:"free", access:"direct",
+    url:"https://www.liblib.art" },
+  { id:"kling-img", name:"可灵AI 图片", vendor:"快手", category:"AI图像",
+    free:"月赠灵感值", strengths:["DiT架构","1080p","与视频联动"],
+    tags:["生图","高清","视频联动"], cost:"free", access:"direct",
+    url:"https://kling.kuaishou.com" },
+  { id:"midjourney", name:"Midjourney", vendor:"海外", category:"AI图像",
+    free:"付费 $10+/月", strengths:["图像质量天花板"],
+    tags:["生图","专业","高品质"], cost:"high", access:"vpn",
+    url:"https://www.midjourney.com" },
+
+  // === AI 视频生成 ===
+  { id:"kling", name:"可灵AI", vendor:"快手", category:"AI视频",
+    free:"月赠灵感值", strengths:["DiT架构","2分钟1080p30fps","运动笔刷","全球4500万用户"],
+    tags:["视频","长视频","高品质"], cost:"free", access:"direct",
+    url:"https://kling.kuaishou.com" },
+  { id:"jimeng-video", name:"即梦AI 视频", vendor:"字节跳动", category:"AI视频",
+    free:"日送66积分", strengths:["文生视频/图生视频","运镜控制","剪映生态"],
+    tags:["视频","短视频","抖音"], cost:"free", access:"direct",
+    url:"https://jimeng.jianying.com" },
+  { id:"vidu", name:"Vidu", vendor:"清华&生数科技", category:"AI视频",
+    free:"有限免费", strengths:["类Sora架构","16秒1080p","中国文化理解好"],
+    tags:["视频","创意"], cost:"free", access:"direct",
+    url:"https://www.vidu.com" },
+  { id:"pixverse", name:"PixVerse", vendor:"爱诗科技", category:"AI视频",
+    free:"免费额度高", strengths:["早于Sora发布","动漫风格出色","APP月活2300万"],
+    tags:["视频","动漫","二次元"], cost:"free", access:"direct",
+    url:"https://www.pixverse.ai" },
+  { id:"jianying-ai", name:"剪映 AI", vendor:"字节跳动", category:"AI视频",
+    free:"免费", strengths:["智能字幕","AI剪辑","即梦联动","生成→剪辑→发布全链路"],
+    tags:["视频","剪辑","字幕","全流程"], cost:"free", access:"direct",
+    url:"https://www.jianying.com" },
+
+  // === AI 音视频 / 转录 ===
+  { id:"jianying-subtitle", name:"剪映 字幕", vendor:"字节跳动", category:"音视频转录",
+    free:"完全免费无限时", strengths:["智能字幕","实时转写<1秒","中文准确率顶级"],
+    tags:["字幕","转写","剪辑"], cost:"free", access:"direct",
+    url:"https://www.jianying.com" },
+  { id:"wangyi-jianwai", name:"网易见外", vendor:"网易", category:"音视频转录",
+    free:"日约2小时", strengths:["中文字幕98.2%准确率","粤语/四川话","字幕硬烧"],
+    tags:["字幕","翻译","方言"], cost:"free", access:"direct",
+    url:"https://jianwai.netease.com" },
+  { id:"iflyrec", name:"讯飞听见", vendor:"科大讯飞", category:"音视频转录",
+    free:"日约1小时（App）", strengths:["中文准确率顶尖","少数民族语言","方言"],
+    tags:["转写","高精度","方言"], cost:"cheap", access:"direct",
+    url:"https://www.iflyrec.com" },
+  { id:"feishu-miaoji", name:"飞书妙记", vendor:"字节跳动", category:"音视频转录",
+    free:"免费", strengths:["会议录音→纪要","跨平台"],
+    tags:["会议","记录"], cost:"free", access:"direct",
+    url:"https://www.feishu.cn" },
+  { id:"whisper", name:"Whisper 开源", vendor:"OpenAI", category:"音视频转录",
+    free:"开源免费无限次", strengths:["多语言高精度","可离线部署"],
+    tags:["转写","开源","隐私","多语言"], cost:"free", access:"direct",
+    url:"https://github.com/openai/whisper" },
+  { id:"funclip", name:"FunClip", vendor:"阿里", category:"音视频转录",
+    free:"免费", strengths:["语义优化","关键词片段提取","基于大模型"],
+    tags:["剪辑","会议","视频"], cost:"free", access:"direct",
+    url:"https://github.com/alibaba-damo-academy/FunClip" },
+  // 其他重要平台
+  { id:"xingliu", name:"星流Agent", vendor:"Lovart国内版", category:"工作流Bot",
+    free:"¥49/月", strengths:["集成可灵/通义等数十个模型","文字→图片→建模→视频"],
+    tags:["设计","视频","一站式","工作流"], cost:"medium", access:"direct",
+    url:"https://www.xingliu.com" },
+  { id:"chatanywhere", name:"chatanywhere.tech", vendor:"第三方中转", category:"API模型服务",
+    free:"200次/天免费", strengths:["GPT-4/Claude/Gemini中转","国内直连"],
+    tags:["API","中转","GPT","Claude"], cost:"free", access:"direct",
+    url:"https://chatanywhere.tech" },
+  { id:"openrouter", name:"OpenRouter", vendor:"海外", category:"API模型服务",
+    free:"无免费额度", strengths:["200+模型统一API","部分可直连"],
+    tags:["API","多模型","网关"], cost:"medium", access:"proxy",
+    url:"https://openrouter.ai" },
+
+  // === API / 模型服务 ===
+  { id:"deepseek-api", name:"DeepSeek API", vendor:"深度求索", category:"API模型服务",
+    free:"注册赠送额度", strengths:["极低价","V3/R1模型","1M上下文"],
+    tags:["API","编程","低价"], cost:"cheap", access:"direct",
+    url:"https://platform.deepseek.com" },
+  { id:"tongyi-api", name:"通义千问 API", vendor:"阿里云", category:"API模型服务",
+    free:"日5000万tokens", strengths:["免费额度极大","Qwen系列","阿里云生态"],
+    tags:["API","编程","阿里云","大额度"], cost:"free", access:"direct",
+    url:"https://help.aliyun.com/zh/model-studio" },
+  { id:"zhipu-api", name:"智谱 API", vendor:"智谱AI", category:"API模型服务",
+    free:"GLM-4-Flash完全免费", strengths:["免费模型","GLM系列","学术友好"],
+    tags:["API","编程","免费"], cost:"free", access:"direct",
+    url:"https://open.bigmodel.cn" },
+  { id:"baidu-qianfan", name:"百度千帆", vendor:"百度", category:"API模型服务",
+    free:"ERNIE-Speed/Lite免费", strengths:["免费额度充足","ERNIE系列","百度生态"],
+    tags:["API","编程","百度"], cost:"free", access:"direct",
+    url:"https://console.bce.baidu.com/qianfan" },
+  { id:"hunyuan-api", name:"腾讯混元 API", vendor:"腾讯", category:"API模型服务",
+    free:"日300万tokens", strengths:["免费额度充足","微信生态","多模态API"],
+    tags:["API","编程","微信","免费"], cost:"free", access:"direct",
+    url:"https://console.cloud.tencent.com/hunyuan" },
+  { id:"spark-api", name:"讯飞星火 API", vendor:"科大讯飞", category:"API模型服务",
+    free:"Token不限量(QPS=2)", strengths:["免费不限量","语音API","教育场景"],
+    tags:["API","语音","教育","免费"], cost:"free", access:"direct",
+    url:"https://www.xfyun.cn/services/spark-api" },
+  { id:"baichuan-api", name:"百川 API", vendor:"百川智能", category:"API模型服务",
+    free:"免费额度", strengths:["医疗/法律垂直领域","开源模型"],
+    tags:["API","医疗","法律","垂直"], cost:"free", access:"direct",
+    url:"https://platform.baichuan-ai.com" },
+  { id:"yi-api", name:"零一万物 API", vendor:"零一万物", category:"API模型服务",
+    free:"免费额度", strengths:["Yi系列模型","开源社区活跃"],
+    tags:["API","开源","研究"], cost:"free", access:"direct",
+    url:"https://platform.lingyiwanwu.com" },
+  { id:"sensetime-api", name:"商汤 API", vendor:"商汤科技", category:"API模型服务",
+    free:"3月1000万tokens", strengths:["多模态能力","视觉API","SenseNova"],
+    tags:["API","视觉","多模态"], cost:"free", access:"direct",
+    url:"https://platform.sensetime.com" },
+  { id:"siliconflow", name:"硅基流动 SiliconFlow", vendor:"硅基流动", category:"API模型服务",
+    free:"RPM=100 QPS=3", strengths:["开源模型聚合","Qwen/Llama等","低价推理"],
+    tags:["API","开源","多模型","低价"], cost:"free", access:"direct",
+    url:"https://siliconflow.cn" },
+  { id:"colossalai", name:"潞晨云 ColossalAI", vendor:"潞晨科技", category:"API模型服务",
+    free:"免费额度", strengths:["华为昇腾芯片","DeepSeek部署","国产算力"],
+    tags:["API","国产","昇腾"], cost:"free", access:"direct",
+    url:"https://www.colossal-ai.com" },
+  { id:"volcano-engine", name:"火山引擎", vendor:"字节跳动", category:"API模型服务",
+    free:"免费额度", strengths:["Doubao-Seed系列","字节生态","多模态API"],
+    tags:["API","字节","多模态"], cost:"cheap", access:"direct",
+    url:"https://www.volcengine.com" },
+  { id:"huawei-modelarts", name:"华为 ModelArts", vendor:"华为", category:"API模型服务",
+    free:"200小时/月推理", strengths:["盘古系列","鸿蒙适配","国产芯片"],
+    tags:["API","华为","国产","鸿蒙"], cost:"free", access:"direct",
+    url:"https://www.huaweicloud.com/product/modelarts.html" },
+  { id:"novita", name:"Novita.ai", vendor:"海外", category:"API模型服务",
+    free:"免费额度", strengths:["开源模型聚合","低价GPU推理"],
+    tags:["API","开源","GPU"], cost:"free", access:"proxy",
+    url:"https://novita.ai" },
+  { id:"anthropic-api", name:"Anthropic API", vendor:"Anthropic", category:"API模型服务",
+    free:"无免费额度", strengths:["Claude Opus/Sonnet/Haiku","最强推理","Agent能力"],
+    tags:["API","Claude","Agent","高端"], cost:"high", access:"proxy",
+    url:"https://console.anthropic.com" },
+  { id:"openai-api", name:"OpenAI API", vendor:"OpenAI", category:"API模型服务",
+    free:"有限免费", strengths:["GPT-4o系列","最大生态","多模态"],
+    tags:["API","GPT","多模态"], cost:"medium", access:"proxy",
+    url:"https://platform.openai.com" },
+  { id:"google-ai-studio", name:"Google AI Studio", vendor:"Google", category:"API模型服务",
+    free:"慷慨免费", strengths:["Gemini 2.5 Pro/Flash","1M上下文","免费额度大"],
+    tags:["API","Gemini","免费","多模态"], cost:"free", access:"vpn",
+    url:"https://aistudio.google.com" },
+  { id:"groq", name:"Groq", vendor:"Groq Inc", category:"API模型服务",
+    free:"免费额度", strengths:["超快推理","Llama/Mixtral","LPU芯片"],
+    tags:["API","快速","开源模型"], cost:"free", access:"vpn",
+    url:"https://console.groq.com" },
+  { id:"together-ai", name:"Together AI", vendor:"Together", category:"API模型服务",
+    free:"有限免费", strengths:["开源模型聚合","低价推理","训练平台"],
+    tags:["API","开源","训练","低价"], cost:"cheap", access:"proxy",
+    url:"https://www.together.ai" },
+  { id:"nanobanana", name:"Nano Banana", vendor:"海外", category:"API模型服务",
+    free:"免费额度", strengths:["极低价API中转","多模型支持"],
+    tags:["API","中转","低价"], cost:"free", access:"proxy",
+    url:"https://nanobanana.com" },
+  // 补充其他类别
+  { id:"zero-one-wanwu", name:"零一万物 万知", vendor:"零一万物", category:"AI搜索",
+    free:"免费", strengths:["AI搜索+阅读","深度分析"],
+    tags:["搜索","阅读","分析"], cost:"free", access:"direct",
+    url:"https://www.wanzhi.ai" },
+  { id:"hailuo", name:"海螺 AI", vendor:"Minimax", category:"通用对话",
+    free:"免费", strengths:["长上下文对话","多模态","语音合成好"],
+    tags:["对话","多模态","语音"], cost:"free", access:"direct",
+    url:"https://hailuoai.com" },
+  { id:"beautiful-ai", name:"Beautiful.ai", vendor:"海外", category:"PPT生成",
+    free:"有限免费", strengths:["自动排版设计感强","西式风格"],
+    tags:["PPT","设计","西式"], cost:"free", access:"vpn",
+    url:"https://www.beautiful.ai" },
+  { id:"n8n", name:"n8n", vendor:"开源社区", category:"工作流Bot",
+    free:"开源免费", strengths:["可视化工作流自动化","自部署","丰富集成"],
+    tags:["工作流","自动化","开源","自部署"], cost:"free", access:"direct",
+    url:"https://n8n.io" },
+  { id:"make", name:"Make (Integromat)", vendor:"海外", category:"工作流Bot",
+    free:"有限免费", strengths:["全球最大自动化平台之一","可视化","1000+集成"],
+    tags:["工作流","自动化","集成"], cost:"free", access:"vpn",
+    url:"https://www.make.com" },
+  { id:"sora", name:"Sora", vendor:"OpenAI", category:"AI视频",
+    free:"付费", strengths:["视频生成标杆","超高质量","物理世界模拟"],
+    tags:["视频","高品质","AI视频"], cost:"high", access:"vpn",
+    url:"https://sora.com" },
+  { id:"bcut", name:"必剪", vendor:"B站", category:"音视频转录",
+    free:"完全免费", strengths:["一键字幕","AI降噪","B站适配"],
+    tags:["字幕","B站","剪辑"], cost:"free", access:"direct",
+    url:"https://bcut.drawyoo.com" },
+  { id:"tencent-asr", name:"腾讯云 ASR", vendor:"腾讯", category:"音视频转录",
+    free:"日5小时", strengths:["热词优化","角色分离","API调用"],
+    tags:["转写","API","开发者"], cost:"free", access:"direct",
+    url:"https://console.cloud.tencent.com/asr" },
+  { id:"qianbi-ai-writer", name:"千笔AI", vendor:"千笔", category:"AI写作",
+    free:"免费大纲", strengths:["10-30分钟出论文初稿","图表/公式/代码","40篇真实参考文献"],
+    tags:["写作","论文","学术"], cost:"cheap", access:"direct",
+    url:"https://www.qianbi.ai" },
+  { id:"shangtang-riyue", name:"商量 日日新", vendor:"商汤科技", category:"通用对话",
+    free:"3月1000万tokens", strengths:["多模态","视觉问答","中文理解"],
+    tags:["对话","视觉","多模态"], cost:"free", access:"direct",
+    url:"https://techday.sensetime.com" },
+];
+// ========== SCENARIOS ==========
+const SCENARIOS = [
+  // === 编程类 ===
+  {
+    id:"slam-paper", scenario:"SLAM算法复现",
+    description:"复现一篇机器人/SLAM论文的算法，需要理解理论、搜代码、调试、写脚本",
+    tags:["编程","算法","机器人","论文","C++","Python"],
+    workflow:[
+      { step:"理解算法理论", toolId:"deepseek-web", reason:"免费·1M上下文读论文·推理顶尖" },
+      { step:"搜索论文/开源实现", toolId:"metaso", reason:"免费·中文搜索最强·引用来源" },
+      { step:"代码阅读与调试", toolId:"claude-code", reason:"最强Agent·代码库导航·迭代重构" },
+      { step:"写实验脚本与可视化", toolId:"deepseek-web", reason:"免费·代码能力强·数学推理好" },
+    ],
+    cost:"¥50-200/月",
+    alternatives:{ "claude-code":["tongyi-lingma","codebuddy","cline"] }
+  },
+  {
+    id:"wechat-miniprogram", scenario:"微信小程序开发",
+    description:"从零开发一个微信小程序，涉及前端/后端/云开发/调试",
+    tags:["编程","小程序","微信","前端","后端"],
+    workflow:[
+      { step:"需求分析与UI设计", toolId:"trae", reason:"免费·Builder模式自动拆解需求·多模态" },
+      { step:"编写小程序前端代码", toolId:"codebuddy", reason:"永久免费·微信生态100%覆盖·20+文件工程级" },
+      { step:"后端接口开发", toolId:"tongyi-lingma", reason:"个人免费·200+语言·阿里云生态" },
+      { step:"代码审查与调试", toolId:"claude-code", reason:"付费·最强Agent·代码库级审查" },
+    ],
+    cost:"¥50-200/月",
+    alternatives:{ "claude-code":["cline","tongyi-lingma"], "trae":["codebuddy"] }
+  },
+  {
+    id:"daily-dev", scenario:"日常全栈开发",
+    description:"日常的全栈开发工作，涉及前后端、数据库、API调试",
+    tags:["编程","全栈","前端","后端","API"],
+    workflow:[
+      { step:"IDE智能补全与生成", toolId:"tongyi-lingma", reason:"个人永久免费·200+语言·响应快" },
+      { step:"复杂逻辑与重构", toolId:"claude-code", reason:"付费·最强Agent·多文件重构能力" },
+      { step:"搜索技术文档/方案", toolId:"metaso", reason:"免费·中文搜索最强" },
+      { step:"写单元测试与文档", toolId:"deepseek-web", reason:"免费·代码能力强·推理好" },
+    ],
+    cost:"¥50-200/月",
+    alternatives:{ "claude-code":["cline","cursor"], "tongyi-lingma":["codebuddy","comate"] }
+  },
+  {
+    id:"open-source-study", scenario:"开源项目学习与贡献",
+    description:"阅读大型开源项目源码，理解架构，提交PR",
+    tags:["编程","开源","阅读","PR","架构"],
+    workflow:[
+      { step:"项目架构理解", toolId:"deepseek-web", reason:"免费·1M上下文·读大量代码" },
+      { step:"代码搜索与导航", toolId:"claude-code", reason:"付费·代码库级导航·Agent操作" },
+      { step:"文档与Issue翻译", toolId:"kimi", reason:"免费·超长上下文·论文/文档处理" },
+      { step:"编写PR描述与注释", toolId:"deepseek-web", reason:"免费·中文写作好" },
+    ],
+    cost:"¥50-200/月",
+    alternatives:{ "claude-code":["cline","cursor","github-copilot"] }
+  },
+  {
+    id:"daily-dev-free", scenario:"日常全栈开发（全免费方案）",
+    description:"使用完全免费的工具完成日常全栈开发工作",
+    tags:["编程","全栈","免费","前端","后端"],
+    workflow:[
+      { step:"IDE智能补全与生成", toolId:"tongyi-lingma", reason:"个人永久免费·200+语言·响应快" },
+      { step:"终端命令与脚本", toolId:"iflow-cli", reason:"免费·终端AI助手·多模型" },
+      { step:"搜索技术文档", toolId:"metaso", reason:"免费·中文搜索最强" },
+      { step:"复杂代码实现", toolId:"deepseek-web", reason:"免费·代码能力强·推理好" },
+    ],
+    cost:"免费",
+    alternatives:{}
+  },
+  {
+    id:"open-source-study-free", scenario:"开源项目学习（全免费方案）",
+    description:"使用免费工具阅读和学习大型开源项目",
+    tags:["编程","开源","阅读","免费","架构"],
+    workflow:[
+      { step:"项目架构理解", toolId:"deepseek-web", reason:"免费·1M上下文·读大量代码" },
+      { step:"代码搜索与理解", toolId:"tongyi-lingma", reason:"个人永久免费·200+语言" },
+      { step:"文档翻译与解读", toolId:"kimi", reason:"免费·超长上下文·论文/文档处理" },
+      { step:"笔记与总结", toolId:"deepseek-web", reason:"免费·中文写作好" },
+    ],
+    cost:"免费",
+    alternatives:{}
+  },
+  {
+    id:"cli-tool-dev", scenario:"CLI工具/脚本开发",
+    description:"开发命令行工具、自动化脚本、数据处理",
+    tags:["编程","CLI","脚本","自动化","Python","Shell"],
+    workflow:[
+      { step:"终端代码生成", toolId:"iflow-cli", reason:"免费·终端AI助手·多模型支持" },
+      { step:"复杂逻辑实现", toolId:"deepseek-web", reason:"免费·代码能力强·推理顶尖" },
+      { step:"搜索类似工具实现", toolId:"metaso", reason:"免费·中文搜索最强" },
+    ],
+    cost:"免费",
+    alternatives:{}
+  },
+  {
+    id:"frontend-design-to-code", scenario:"设计稿转前端页面",
+    description:"将Figma/PSD设计稿转为高质量前端代码",
+    tags:["编程","前端","设计稿","Figma","HTML","CSS"],
+    workflow:[
+      { step:"设计稿→代码初步转换", toolId:"comate", reason:"试用·Figma设计稿→代码·中文提示词精度92%" },
+      { step:"前端页面精细化调整", toolId:"trae", reason:"免费·AI原生IDE·多模态·前端快速开发" },
+      { step:"交互逻辑实现", toolId:"claude-code", reason:"付费·最强Agent·复杂交互逻辑" },
+    ],
+    cost:"¥50-200/月",
+    alternatives:{ "claude-code":["cline","cursor"], "comate":["trae"] }
+  },
+
+  // === 文档/学术类 ===
+  {
+    id:"paper-writing", scenario:"学术论文写作",
+    description:"从选题到投稿的完整论文写作流程：文献综述、大纲、正文、参考文献、降重",
+    tags:["论文","写作","学术","降重","文献"],
+    workflow:[
+      { step:"文献搜集与综述", toolId:"metaso", reason:"免费·中文搜索最强·结构化引用来源" },
+      { step:"论文大纲与初稿", toolId:"qianbi-ai", reason:"付费·10-30分钟出初稿·40篇真实参考文献" },
+      { step:"正文撰写与润色", toolId:"biling-ai", reason:"付费·710学科·6000-40000字长文·降AI痕迹" },
+      { step:"语法校对与降重", toolId:"metaso-xiezuo", reason:"免费5000字/日·语法纠错95%+·降重" },
+      { step:"英文摘要润色", toolId:"deepl-write", reason:"有限免费·英文写作润色强" },
+    ],
+    cost:"¥0-50/月",
+    alternatives:{ "biling-ai":["volcano-writing","deepseek-web"], "qianbi-ai":["kimi"] }
+  },
+  {
+    id:"report-ppt", scenario:"行业报告+PPT制作",
+    description:"调研某个行业/话题，产出分析报告并制作为演示PPT",
+    tags:["报告","PPT","调研","演示","写作"],
+    workflow:[
+      { step:"行业信息搜集", toolId:"metaso", reason:"免费·中文搜索最强·结构化答案" },
+      { step:"深度分析与报告撰写", toolId:"deepseek-web", reason:"免费·推理顶尖·1M上下文·写作好" },
+      { step:"报告→PPT转换", toolId:"zhipu-ppt", reason:"免费下载·文件→PPT·内容填充质量高" },
+      { step:"PPT美化排版（可选）", toolId:"gamma", reason:"400credits免费·AI原生PPT·设计感强·需VPN" },
+    ],
+    cost:"免费",
+    alternatives:{ "zhipu-ppt":["tongyi-ppt","kimi-ppt"], "gamma":["canva-ai"] }
+  },
+  {
+    id:"rapid-ppt", scenario:"快速生成演示PPT",
+    description:"明天就要汇报，需要快速出一版能用的PPT",
+    tags:["PPT","演示","快速","汇报"],
+    workflow:[
+      { step:"一句话生成PPT大纲", toolId:"kimi-ppt", reason:"免费·30秒大纲·1分钟PPT·100+模板" },
+      { step:"下载与微调", toolId:"tongyi-ppt", reason:"免费下载源文件·模板简约" },
+    ],
+    cost:"免费",
+    alternatives:{}
+  },
+  {
+    id:"long-doc-analysis", scenario:"超长文档/合同分析",
+    description:"分析几十万字的PDF文档、合同条款、法律文件",
+    tags:["文档","合同","法律","阅读","分析"],
+    workflow:[
+      { step:"文档上传与解析", toolId:"tongyi-doc", reason:"免费·千万字超长文档·阿里生态" },
+      { step:"关键条款提取与分析", toolId:"kimi-doc", reason:"免费·20万字+·论文框架·参考文献提取" },
+      { step:"法律术语解释", toolId:"deepseek-web", reason:"免费·推理顶尖·中文好" },
+    ],
+    cost:"免费",
+    alternatives:{}
+  },
+  {
+    id:"knowledge-base", scenario:"团队知识库搭建",
+    description:"整理团队文档、建立可共享的知识管理体系",
+    tags:["知识管理","文档","团队","共享"],
+    workflow:[
+      { step:"文档批量导入分类", toolId:"ima-kb", reason:"免费·文档整理分类·DeepSeek驱动" },
+      { step:"知识检索与问答", toolId:"deepseek-web", reason:"免费·1M上下文·推理强" },
+      { step:"共享知识库管理", toolId:"ima-kb", reason:"免费·共享知识库·团队协作" },
+    ],
+    cost:"免费",
+    alternatives:{}
+  },
+
+  // === 设计/创意类 ===
+  {
+    id:"poster-design", scenario:"中文海报/封面设计",
+    description:"设计中文营销海报、公众号封面、活动banner",
+    tags:["设计","海报","封面","中文","营销"],
+    workflow:[
+      { step:"AI生成海报", toolId:"jimeng", reason:"日送66积分·中文文字生成最好·Seedream3.0" },
+      { step:"免费补充生成", toolId:"doubao-draw", reason:"无限免费·入门友好·多模态" },
+      { step:"排版设计（如需）", toolId:"canva-ai", reason:"有限免费·模板极丰富·中文支持好" },
+    ],
+    cost:"免费",
+    alternatives:{ "jimeng":["tongyi-wanxiang","wxyg"] }
+  },
+  {
+    id:"guofeng-art", scenario:"国风/古风艺术创作",
+    description:"生成国风插画、古风场景、中国传统文化视觉内容",
+    tags:["设计","国风","古风","插画","艺术"],
+    workflow:[
+      { step:"国风图像生成", toolId:"tongyi-wanxiang", reason:"新用户免费·国风强·中文提示词精准" },
+      { step:"二次元风格补充", toolId:"wxyg", reason:"完全免费·二次元风格丰富" },
+    ],
+    cost:"免费",
+    alternatives:{}
+  },
+  {
+    id:"professional-image", scenario:"专业级商业图像",
+    description:"需要顶级质量的商业摄影级图像用于品牌/广告",
+    tags:["设计","商业","摄影","品牌","高品质"],
+    workflow:[
+      { step:"概念草图与参考", toolId:"jimeng", reason:"免费额度·快速出参考图" },
+      { step:"精修级出图", toolId:"midjourney", reason:"付费$10+/月·图像质量天花板·需VPN" },
+    ],
+    cost:"¥50-200/月",
+    alternatives:{ "midjourney":["liblibai","tongyi-wanxiang"] }
+  },
+  {
+    id:"short-video", scenario:"短视频全流程制作",
+    description:"从创意到发布的短视频制作：脚本、配音、画面、字幕、剪辑",
+    tags:["视频","短视频","抖音","剪辑","字幕"],
+    workflow:[
+      { step:"视频脚本撰写", toolId:"deepseek-web", reason:"免费·中文写作好·创意强" },
+      { step:"AI视频画面生成", toolId:"jimeng-video", reason:"日送66积分·运镜控制·剪映生态" },
+      { step:"智能字幕+剪辑", toolId:"jianying-ai", reason:"免费·智能字幕·AI剪辑·全链路" },
+    ],
+    cost:"免费",
+    alternatives:{ "jimeng-video":["kling"] }
+  },
+  {
+    id:"highquality-video", scenario:"高品质长视频制作",
+    description:"制作2分钟以上高品质视频，需要专业运镜和画面质量",
+    tags:["视频","长视频","高品质","专业"],
+    workflow:[
+      { step:"剧本与分镜", toolId:"deepseek-web", reason:"免费·1M上下文·长篇写作" },
+      { step:"高品质视频生成", toolId:"kling", reason:"月赠灵感值·2分钟1080p30fps·运动笔刷" },
+      { step:"专业剪辑与调色", toolId:"jianying-ai", reason:"免费·AI剪辑·即梦联动" },
+    ],
+    cost:"免费",
+    alternatives:{ "kling":["vidu","pixverse"] }
+  },
+  {
+    id:"anime-video", scenario:"动漫/二次元视频",
+    description:"制作动漫风格短视频、二次元角色动画",
+    tags:["视频","动漫","二次元","动画"],
+    workflow:[
+      { step:"角色/场景概念设定", toolId:"wxyg", reason:"完全免费·二次元风格丰富" },
+      { step:"动漫视频生成", toolId:"pixverse", reason:"免费额度高·动漫风格出色·APP月活2300万" },
+      { step:"字幕与后期", toolId:"jianying-ai", reason:"免费·智能字幕" },
+    ],
+    cost:"免费",
+    alternatives:{}
+  },
+
+  // === 搜索/研究类 ===
+  {
+    id:"industry-research", scenario:"行业深度调研",
+    description:"深入调研某个行业：市场规模、竞争格局、趋势分析",
+    tags:["搜索","调研","行业","分析","报告"],
+    workflow:[
+      { step:"多渠道信息搜集", toolId:"metaso", reason:"免费·中文搜索最强·结构化答案+引用来源" },
+      { step:"微信/知乎独家内容", toolId:"yuanbao-search", reason:"免费·独家搜索微信公众号/视频号/知乎" },
+      { step:"数据整理与分析", toolId:"deepseek-web", reason:"免费·推理顶尖·数据提取分析" },
+      { step:"报告撰写", toolId:"volcano-writing", reason:"免费·主题生成·联网追踪" },
+    ],
+    cost:"免费",
+    alternatives:{ "metaso":["quark-search","tiangong-ai"] }
+  },
+  {
+    id:"english-research", scenario:"英文学术文献研究",
+    description:"查找和分析英文论文、国际前沿研究",
+    tags:["搜索","英文","学术","论文","国际"],
+    workflow:[
+      { step:"英文论文搜索", toolId:"perplexity", reason:"有限免费·英文搜索强·带引用·需VPN" },
+      { step:"论文精读与翻译", toolId:"kimi-doc", reason:"免费·20万字+·论文框架提取" },
+      { step:"关键发现总结", toolId:"deepseek-web", reason:"免费·推理顶尖·中英双语好" },
+    ],
+    cost:"免费",
+    alternatives:{ "perplexity":["metaso"] }
+  },
+
+  // === 工作流/自动化类 ===
+  {
+    id:"build-ai-bot", scenario:"搭建AI客服/问答Bot",
+    description:"搭建一个面向用户的AI客服或FAQ问答机器人",
+    tags:["Bot","客服","自动化","工作流"],
+    workflow:[
+      { step:"Bot逻辑设计", toolId:"deepseek-web", reason:"免费·推理好·设计对话流程" },
+      { step:"Bot搭建与发布", toolId:"coze", reason:"日3000次请求·插件丰富·多渠道发布" },
+      { step:"知识库构建（RAG）", toolId:"dify", reason:"开源免费·RAG Pipeline·可视化工作流" },
+    ],
+    cost:"免费",
+    alternatives:{ "coze":["yuanqi","wenxin-agent"] }
+  },
+  {
+    id:"private-rag", scenario:"企业私有化知识库问答",
+    description:"在企业内网搭建私有化的文档知识库问答系统",
+    tags:["Bot","私有化","RAG","企业","知识库"],
+    workflow:[
+      { step:"知识库架构设计", toolId:"deepseek-web", reason:"免费·推理设计" },
+      { step:"RAG Pipeline搭建", toolId:"dify", reason:"开源免费·可私有部署·RAG Pipeline·可视化" },
+      { step:"模型接入（本地/API）", toolId:"codegeex", reason:"开源免费·本地部署·内存低至2GB" },
+    ],
+    cost:"免费（自部署）",
+    alternatives:{}
+  },
+
+  // === 音视频/会议类 ===
+  {
+    id:"meeting-minutes", scenario:"会议记录与纪要整理",
+    description:"会议录音自动转文字、生成纪要、提取待办事项",
+    tags:["会议","记录","转写","纪要"],
+    workflow:[
+      { step:"会议录音转文字", toolId:"feishu-miaoji", reason:"免费·会议录音→纪要·跨平台" },
+      { step:"高精度转写（如需）", toolId:"iflyrec", reason:"日约1小时·中文准确率顶尖·方言" },
+      { step:"纪要提炼与待办", toolId:"deepseek-web", reason:"免费·总结能力强" },
+    ],
+    cost:"免费",
+    alternatives:{ "feishu-miaoji":["jianying-subtitle"] }
+  },
+  {
+    id:"video-subtitle", scenario:"视频字幕制作",
+    description:"为视频添加精准字幕，支持多语言翻译字幕",
+    tags:["字幕","视频","翻译","多语言"],
+    workflow:[
+      { step:"智能字幕生成", toolId:"jianying-subtitle", reason:"完全免费无限时·实时转写<1秒" },
+      { step:"多语言翻译字幕", toolId:"wangyi-jianwai", reason:"日约2小时·98.2%准确率·支持方言" },
+      { step:"离线/隐私字幕（如需）", toolId:"whisper", reason:"开源免费·多语言·可离线部署" },
+    ],
+    cost:"免费",
+    alternatives:{}
+  },
+
+  // === 综合/混合类 ===
+  {
+    id:"startup-mvp", scenario:"创业MVP快速验证",
+    description:"从零验证一个创业想法：市场调研→原型设计→MVP开发→宣传物料",
+    tags:["创业","MVP","全栈","设计","调研"],
+    workflow:[
+      { step:"市场调研与竞品分析", toolId:"metaso", reason:"免费·中文搜索最强·结构化引用" },
+      { step:"产品原型与UI设计", toolId:"trae", reason:"免费·AI原生IDE·多模态·前端快速" },
+      { step:"MVP全栈开发", toolId:"claude-code", reason:"付费·最强Agent·迭代开发·代码库管理" },
+      { step:"宣传海报/视频", toolId:"jimeng", reason:"免费额度·中文海报最好·短视频配图" },
+      { step:"文档与PRD撰写", toolId:"deepseek-web", reason:"免费·写作好·逻辑强" },
+    ],
+    cost:"¥50-200/月",
+    alternatives:{ "claude-code":["cline","cursor"], "jimeng":["tongyi-wanxiang"] }
+  },
+  {
+    id:"student-comprehensive", scenario:"学生综合学习工具包",
+    description:"大学生的完整AI学习辅助：查资料、写论文、做PPT、学编程",
+    tags:["学习","论文","PPT","编程","学生"],
+    workflow:[
+      { step:"查文献与知识获取", toolId:"metaso", reason:"免费·中文搜索最强" },
+      { step:"论文写作与降重", toolId:"metaso-xiezuo", reason:"免费5000字/日·语法纠错·降重" },
+      { step:"编程学习与作业", toolId:"deepseek-web", reason:"免费·代码能力强·推理好" },
+      { step:"PPT/汇报制作", toolId:"kimi-ppt", reason:"免费·快速生成" },
+      { step:"长文档/教材阅读", toolId:"kimi-doc", reason:"免费·20万字+·论文框架提取" },
+    ],
+    cost:"免费",
+    alternatives:{}
+  },
+  // 补充场景
+  {
+    id:"daily-writing", scenario:"日常写作与文案创作",
+    description:"写公众号文章、营销文案、社交媒体内容、工作邮件等日常写作需求",
+    tags:["写作","文案","营销","公众号","邮件"],
+    workflow:[
+      { step:"初稿生成与灵感", toolId:"deepseek-web", reason:"免费·中文写作好·创意强" },
+      { step:"润色与纠错", toolId:"volcano-writing", reason:"完全免费·纠错润色·主题生成·Chrome插件" },
+      { step:"学术/专业级校对（如需）", toolId:"metaso-xiezuo", reason:"免费5000字/日·语法纠错95%+·20+文体" },
+      { step:"英文内容润色（如需）", toolId:"deepl-write", reason:"有限免费·英文写作润色强" },
+    ],
+    cost:"免费",
+    alternatives:{}
+  },
+  {
+    id:"data-analysis", scenario:"数据分析与可视化",
+    description:"处理数据集、写分析脚本、生成可视化图表、撰写数据分析报告",
+    tags:["编程","数据分析","Python","可视化","报告"],
+    workflow:[
+      { step:"数据分析思路梳理", toolId:"deepseek-web", reason:"免费·推理顶尖·数学好" },
+      { step:"写分析脚本（Python/SQL）", toolId:"tongyi-lingma", reason:"个人永久免费·Python优化·阿里云生态" },
+      { step:"可视化代码生成", toolId:"deepseek-web", reason:"免费·代码能力强" },
+      { step:"分析报告撰写", toolId:"volcano-writing", reason:"免费·主题生成·联网追踪" },
+    ],
+    cost:"免费",
+    alternatives:{}
+  },
+  {
+    id:"english-business", scenario:"英文商务沟通",
+    description:"撰写英文邮件、商务提案、英文简历、跨国会议准备",
+    tags:["写作","英文","商务","邮件","简历"],
+    workflow:[
+      { step:"英文初稿撰写", toolId:"deepseek-web", reason:"免费·中英双语好" },
+      { step:"英文润色与地道表达", toolId:"deepl-write", reason:"有限免费·英文写作润色强" },
+      { step:"商务术语检查", toolId:"perplexity", reason:"有限免费·英文搜索强·需VPN" },
+      { step:"简历/提案排版（如需）", toolId:"canva-ai", reason:"有限免费·模板极丰富·中文支持好" },
+    ],
+    cost:"免费",
+    alternatives:{ "perplexity":["metaso"] }
+  },
+
+  {
+    id:"medical-ai", scenario:"医疗AI辅助诊断",
+    description:"利用AI辅助医学文献检索、影像分析、诊断建议、患者沟通",
+    tags:["医疗","文献","影像","诊断"],
+    workflow:[
+      { step:"医学文献检索与分析", toolId:"metaso", reason:"免费·中文搜索最强·结构化答案" },
+      { step:"影像辅助分析", toolId:"sensechat", reason:"3月1000万tokens·多模态·视觉能力强" },
+      { step:"诊断推理与鉴别", toolId:"deepseek-web", reason:"免费·推理顶尖·1M上下文" },
+      { step:"患者沟通文书", toolId:"volcano-writing", reason:"免费·纠错润色·专业表达" },
+    ],
+    cost:"免费",
+    alternatives:{ "sensechat":["baichuan"] }
+  },
+  {
+    id:"legal-review", scenario:"法律文书审查",
+    description:"审查合同条款、分析法律风险、检索判例法条",
+    tags:["法律","合同","判例","审查"],
+    workflow:[
+      { step:"合同条款风险分析", toolId:"deepseek-web", reason:"免费·推理顶尖·长文本处理" },
+      { step:"法律文献/判例检索", toolId:"metaso", reason:"免费·中文搜索最强·结构化引用" },
+      { step:"法律术语专业解读", toolId:"baichuan", reason:"免费·法律垂直领域·专业知识库" },
+      { step:"文书起草与校对", toolId:"metaso-xiezuo", reason:"免费5000字/日·语法纠错95%+" },
+    ],
+    cost:"免费",
+    alternatives:{ "baichuan":["kimi"] }
+  },
+  {
+    id:"financial-analysis", scenario:"金融数据分析报告",
+    description:"分析金融数据、撰写行业研报、量化策略回测辅助",
+    tags:["金融","数据分析","Python","报告","量化"],
+    workflow:[
+      { step:"数据获取与清洗脚本", toolId:"tongyi-lingma", reason:"个人永久免费·Python优化·阿里云生态" },
+      { step:"量化策略逻辑分析", toolId:"deepseek-web", reason:"免费·数学推理顶尖·代码能力强" },
+      { step:"金融信息搜集", toolId:"metaso", reason:"免费·中文搜索最强" },
+      { step:"研报撰写", toolId:"volcano-writing", reason:"免费·主题生成·联网追踪" },
+    ],
+    cost:"免费",
+    alternatives:{}
+  },
+  {
+    id:"game-dev", scenario:"独立游戏开发",
+    description:"从概念到原型的独立游戏开发：剧本、美术素材、代码、音效",
+    tags:["编程","游戏","设计","美术","音效"],
+    workflow:[
+      { step:"游戏剧本与世界观", toolId:"deepseek-web", reason:"免费·创意写作好·1M上下文" },
+      { step:"游戏美术素材生成", toolId:"jimeng", reason:"日送66积分·中文海报最好·Seedream3.0" },
+      { step:"游戏逻辑代码", toolId:"claude-code", reason:"付费·最强Agent·迭代开发" },
+      { step:"音效与配音", toolId:"jianying-subtitle", reason:"免费·音频处理" },
+    ],
+    cost:"¥50-200/月",
+    alternatives:{ "claude-code":["cline","tongyi-lingma"] }
+  },
+  {
+    id:"social-media", scenario:"社交媒体内容运营",
+    description:"多平台社交媒体内容策划、创作、发布全流程",
+    tags:["写作","设计","视频","运营","社交媒体"],
+    workflow:[
+      { step:"内容选题与策划", toolId:"metaso", reason:"免费·搜索热点趋势" },
+      { step:"文案撰写（微信/小红书/抖音）", toolId:"volcano-writing", reason:"免费·纠错润色·多文体" },
+      { step:"配图/封面制作", toolId:"jimeng", reason:"日送66积分·中文海报最好" },
+      { step:"短视频剪辑", toolId:"jianying-ai", reason:"免费·智能字幕·AI剪辑·全链路" },
+    ],
+    cost:"免费",
+    alternatives:{}
+  },
+  {
+    id:"education-course", scenario:"在线课程/教案制作",
+    description:"制作在线课程、编写教案、生成习题、录制讲解视频",
+    tags:["教育","课程","PPT","视频","写作"],
+    workflow:[
+      { step:"课程大纲与教案设计", toolId:"deepseek-web", reason:"免费·推理好·结构化输出" },
+      { step:"PPT课件制作", toolId:"tongyi-ppt", reason:"免费下载源文件·模板简约" },
+      { step:"习题与试卷生成", toolId:"kimi", reason:"免费·长文处理·结构化生成" },
+      { step:"课程视频录制与字幕", toolId:"jianying-ai", reason:"免费·智能字幕·AI剪辑" },
+    ],
+    cost:"免费",
+    alternatives:{}
+  },
+  {
+    id:"translation-localization", scenario:"翻译与本地化",
+    description:"多语言翻译、软件/网站本地化、字幕翻译",
+    tags:["翻译","本地化","多语言","字幕"],
+    workflow:[
+      { step:"初译与理解", toolId:"deepseek-web", reason:"免费·中英双语好·1M上下文" },
+      { step:"专业润色（英文）", toolId:"deepl-write", reason:"有限免费·英文写作润色强" },
+      { step:"字幕翻译与校对", toolId:"wangyi-jianwai", reason:"日约2小时·98.2%准确率·方言支持" },
+      { step:"专业术语库管理", toolId:"ima-kb", reason:"免费·文档整理·DeepSeek驱动" },
+    ],
+    cost:"免费",
+    alternatives:{}
+  },
+  {
+    id:"api-dev", scenario:"API服务开发与集成",
+    description:"开发和集成AI API服务，构建自己的AI应用后端",
+    tags:["编程","API","后端","集成"],
+    workflow:[
+      { step:"API选型与架构设计", toolId:"deepseek-web", reason:"免费·推理好·技术方案设计" },
+      { step:"代码编写（优先免费API）", toolId:"tongyi-lingma", reason:"个人永久免费·200+语言·阿里云生态" },
+      { step:"API文档与测试", toolId:"deepseek-web", reason:"免费·代码生成·文档撰写" },
+      { step:"部署与监控", toolId:"dify", reason:"开源免费·私有部署·可视化" },
+    ],
+    cost:"免费",
+    alternatives:{}
+  },
+  {
+    id:"uiux-design", scenario:"UI/UX 设计",
+    description:"产品界面设计、交互原型、用户流程设计",
+    tags:["设计","UI","UX","原型","产品"],
+    workflow:[
+      { step:"用户流程与信息架构", toolId:"deepseek-web", reason:"免费·结构思维好" },
+      { step:"界面视觉设计", toolId:"jimeng", reason:"日送66积分·中文文字生成" },
+      { step:"设计稿→代码原型", toolId:"trae", reason:"免费·AI原生IDE·多模态·前端快速" },
+      { step:"设计规范文档", toolId:"canva-ai", reason:"有限免费·模板极丰富" },
+    ],
+    cost:"免费",
+    alternatives:{}
+  },
+  {
+    id:"devops-automation", scenario:"DevOps与运维自动化",
+    description:"编写CI/CD脚本、自动化运维、日志分析、故障排查",
+    tags:["编程","DevOps","运维","自动化","脚本"],
+    workflow:[
+      { step:"Shell/Python脚本生成", toolId:"iflow-cli", reason:"免费·终端AI助手·多模型" },
+      { step:"CI/CD配置编写", toolId:"tongyi-lingma", reason:"个人永久免费·多语言" },
+      { step:"日志分析与故障定位", toolId:"deepseek-web", reason:"免费·长文本分析·推理好" },
+      { step:"运维文档与Runbook", toolId:"volcano-writing", reason:"免费·文档撰写" },
+    ],
+    cost:"免费",
+    alternatives:{}
+  },
+  {
+    id:"music-creation", scenario:"AI辅助音乐创作",
+    description:"利用AI生成音乐灵感、编曲、配乐、音效设计",
+    tags:["音乐","创作","编曲","配乐","音效"],
+    workflow:[
+      { step:"歌词/旋律创意", toolId:"deepseek-web", reason:"免费·创意写作好" },
+      { step:"配乐/背景音乐生成", toolId:"jianying-ai", reason:"免费·音频处理·配乐库" },
+      { step:"音效设计与合成", toolId:"iflytek-spark", reason:"免费·语音交互强·音频能力" },
+    ],
+    cost:"免费",
+    alternatives:{}
+  },
+  {
+    id:"personal-learning", scenario:"个人学习路径规划",
+    description:"制定学习计划、找学习资源、总结笔记、自测评估",
+    tags:["学习","规划","笔记","资源"],
+    workflow:[
+      { step:"学习路径规划", toolId:"deepseek-web", reason:"免费·推理好·结构化输出" },
+      { step:"学习资源搜索", toolId:"metaso", reason:"免费·中文搜索最强" },
+      { step:"笔记整理与总结", toolId:"kimi-doc", reason:"免费·20万字+·论文框架" },
+      { step:"自测题生成与评估", toolId:"kimi", reason:"免费·长文处理·结构化生成" },
+    ],
+    cost:"免费",
+    alternatives:{}
+  },
+];
+// ========== QUESTIONNAIRE ==========
+const QUESTIONNAIRE = [
+  {
+    id:"task", title:"你要做什么？",
+    options:[
+      { id:"code",       label:"写代码 / 调试 / 复现算法", icon:"💻" },
+      { id:"document",   label:"写报告 / 做PPT / 写文档",  icon:"📊" },
+      { id:"design",     label:"做设计 / 画图 / 生成视频", icon:"🎨" },
+      { id:"research",   label:"搜索研究 / 学新知识",      icon:"🔍" },
+      { id:"automation", label:"搭工作流 / 自动化 / Bot",  icon:"🤖" },
+    ]
+  },
+  {
+    id:"budget", title:"能接受付费吗？",
+    options:[
+      { id:"zero",   label:"只用免费工具",              icon:"🆓" },
+      { id:"low",    label:"偶尔花小钱 (¥0-50/月)",     icon:"💰" },
+      { id:"medium", label:"性价比优先 (¥50-200/月)",   icon:"⚖️" },
+      { id:"high",   label:"质量优先，不差钱",          icon:"🎯" },
+    ]
+  },
+  {
+    id:"quality", title:"对质量的要求？",
+    skipIf: (answers) => ['automation','research'].includes(answers.task),
+    options:[
+      { id:"basic", label:"够用就行，快最重要",        icon:"👍" },
+      { id:"good",  label:"中等偏上，别太差就行",      icon:"✅" },
+      { id:"best",  label:"要到最好，经得起检验",      icon:"🏆" },
+    ]
+  }
+];
+
+// ========== QUESTIONNAIRE RULES ENGINE ==========
+const QUESTION_RULES = [
+  // code + zero/low budget → 全免费方案
+  { cond:{ task:"code", budget:"zero" },       scenarios:["cli-tool-dev","daily-dev-free","open-source-study-free"] },
+  { cond:{ task:"code", budget:"low" },         scenarios:["daily-dev","cli-tool-dev","frontend-design-to-code"] },
+  // code + medium + good/best → Claude Code混搭
+  { cond:{ task:"code", budget:"medium", quality:"good" }, scenarios:["daily-dev","open-source-study","slam-paper"] },
+  { cond:{ task:"code", budget:"medium", quality:"best" }, scenarios:["slam-paper","daily-dev","frontend-design-to-code"] },
+  // code + high → 全付费顶级方案
+  { cond:{ task:"code", budget:"high" },        scenarios:["slam-paper","daily-dev","wechat-miniprogram","startup-mvp"] },
+
+  // document + zero → 免费方案
+  { cond:{ task:"document", budget:"zero" },    scenarios:["report-ppt","rapid-ppt","long-doc-analysis"] },
+  { cond:{ task:"document", budget:"low" },     scenarios:["paper-writing","report-ppt","rapid-ppt"] },
+  { cond:{ task:"document", budget:"medium" },  scenarios:["paper-writing","report-ppt","knowledge-base"] },
+  { cond:{ task:"document", budget:"high" },    scenarios:["paper-writing","report-ppt","knowledge-base","student-comprehensive"] },
+
+  // design + zero → 免费方案
+  { cond:{ task:"design", budget:"zero" },      scenarios:["poster-design","guofeng-art","short-video"] },
+  { cond:{ task:"design", budget:"low" },       scenarios:["poster-design","short-video","anime-video"] },
+  { cond:{ task:"design", budget:"medium" },    scenarios:["professional-image","highquality-video","poster-design"] },
+  { cond:{ task:"design", budget:"high" },      scenarios:["professional-image","highquality-video","short-video"] },
+
+  // research → 跨预算
+  { cond:{ task:"research", budget:"zero" },    scenarios:["industry-research","english-research"] },
+  { cond:{ task:"research", budget:"low" },     scenarios:["industry-research","english-research","paper-writing"] },
+  { cond:{ task:"research" },                    scenarios:["industry-research","english-research","paper-writing"] },
+
+  // automation
+  { cond:{ task:"automation" },                  scenarios:["build-ai-bot","private-rag","meeting-minutes"] },
+
+  // 默认兜底（无任何条件匹配时）
+  { cond:{}, scenarios:["daily-dev","report-ppt","poster-design","industry-research","student-comprehensive"] },
+];
+
+// ========== QUESTIONNAIRE ENGINE ==========
+function runQuestionnaire(answers) {
+  const { task, budget, quality } = answers;
+
+  // 精确匹配
+  for (const rule of QUESTION_RULES) {
+    const c = rule.cond;
+    if (c.task && c.task !== task) continue;
+    if (c.budget && c.budget !== budget) continue;
+    if (c.quality && c.quality !== quality) continue;
+    // 匹配：所有已指定的条件都命中
+    const matchCount = (c.task?1:0) + (c.budget?1:0) + (c.quality?1:0);
+    if (matchCount > 0) {
+      return rule.scenarios.map(sid => SCENARIOS.find(s => s.id === sid)).filter(Boolean);
+    }
+  }
+
+  // 兜底：返回默认场景
+  const defaultIds = QUESTION_RULES[QUESTION_RULES.length - 1].scenarios;
+  return defaultIds.map(sid => SCENARIOS.find(s => s.id === sid)).filter(Boolean);
+}
+
+// ========== UTILS ==========
+function debounce(fn, ms) {
+  let timer;
+  return function(...args) {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn.apply(this, args), ms);
+  };
+}
+
+// ========== SEARCH ENGINE ==========
+function searchEngine(keyword) {
+  const kw = keyword.trim().toLowerCase();
+  if (!kw) return { type:"empty" };
+
+  // ① 精确匹配 scenario 名称
+  const exactMatch = SCENARIOS.filter(s =>
+    s.scenario.toLowerCase().includes(kw) ||
+    s.tags.some(t => t.toLowerCase() === kw)
+  );
+  if (exactMatch.length === 1) {
+    return { type:"exact", scenarios:exactMatch };
+  }
+  if (exactMatch.length > 1) {
+    return { type:"scenario-list", scenarios:exactMatch };
+  }
+
+  // ② 模糊匹配 tags + strengths（场景优先）
+  const tagMatches = SCENARIOS.filter(s =>
+    s.tags.some(t => t.toLowerCase().includes(kw)) ||
+    s.description.toLowerCase().includes(kw)
+  );
+  if (tagMatches.length > 0) {
+    return { type:"scenario-list", scenarios:tagMatches, fuzzy:true };
+  }
+
+  // ③ 匹配平台 name/vendor/tags
+  const platformMatches = PLATFORMS.filter(p =>
+    p.name.toLowerCase().includes(kw) ||
+    p.vendor.toLowerCase().includes(kw) ||
+    p.tags.some(t => t.toLowerCase().includes(kw)) ||
+    p.category.toLowerCase().includes(kw)
+  );
+  if (platformMatches.length > 0) {
+    return { type:"platform-list", platforms:platformMatches.slice(0, 10) };
+  }
+
+  // ④ 兜底
+  return { type:"no-match" };
+}
+
+// 生成"你可能也会用"的平台推荐（基于场景标签推荐补充平台）
+function getAlsoUseful(scenario) {
+  const existingIds = new Set(scenario.workflow.map(w => w.toolId));
+  const related = PLATFORMS.filter(p =>
+    !existingIds.has(p.id) &&
+    p.tags.some(t => scenario.tags.includes(t))
+  );
+  return related.slice(0, 8);
+}
+
+function getSimilarPlatforms(tool, count) {
+  // Find platforms in same category or with overlapping tags, excluding self
+  return PLATFORMS
+    .filter(p => p.id !== tool.id)
+    .map(p => ({ platform: p, score:
+      (p.category === tool.category ? 3 : 0) +
+      p.tags.filter(t => tool.tags.includes(t)).length
+    }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, count)
+    .map(x => x.platform);
+}
+
+function renderCompareTable(tools, highlightId) {
+  if (tools.length < 2) return '';
+  const columns = tools.slice(0, 5); // max 5 columns
+  return `
+    <div class="compare-content" id="compareContent">
+      <div style="overflow-x:auto">
+        <table class="compare-table">
+          <thead><tr>
+            <th>平台</th>
+            <th>费用</th>
+            <th>免费额度</th>
+            <th>核心优势</th>
+            <th>访问</th>
+          </tr></thead>
+          <tbody>
+            ${columns.map(t => {
+              const b = getBadge(t);
+              const isHighlight = t.id === highlightId;
+              return `<tr class="${isHighlight ? 'highlight-row' : ''}">
+                <td class="col-name">${isHighlight ? '⭐ ' : ''}${t.name}</td>
+                <td class="col-cost"><span class="badge ${b.cls}">${b.txt}</span></td>
+                <td style="font-size:.75rem">${t.free}</td>
+                <td class="col-strength">${t.strengths.slice(0,3).join(' · ')}</td>
+                <td>${t.access === 'vpn' ? '🌐需VPN' : t.access === 'proxy' ? '🔄中转' : '✅直连'}</td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function renderCostBreakdown(scenario) {
+  const items = scenario.workflow.map(w => {
+    const tool = PLATFORMS.find(p => p.id === w.toolId);
+    return { step: w.step, tool, cost: tool ? tool.cost : 'free' };
+  });
+  const counts = { free: 0, cheap: 0, medium: 0, high: 0 };
+  items.forEach(i => counts[i.cost]++);
+  const estimate = counts.high > 0 ? '¥100-300/月' :
+    counts.medium > 0 ? '¥50-200/月' :
+    counts.cheap > 0 ? '¥0-50/月' : '免费';
+  const html = items.map(i => {
+    const t = i.tool;
+    if (!t) return '';
+    const b = getBadge(t);
+    return `<div class="cost-item">
+      <span>${i.step.length > 12 ? i.step.slice(0,12)+'...' : i.step}</span>
+      <span style="display:flex;align-items:center;gap:8px">
+        <span style="font-size:.75rem;color:var(--gray-500)">${t.name}</span>
+        <span class="badge ${b.cls}" style="font-size:.6875rem">${b.txt}</span>
+      </span>
+    </div>`;
+  }).join('');
+  return { html: `
+    <div class="cost-breakdown">
+      ${html}
+      <div class="cost-item cost-total">
+        <span>预估月费</span>
+        <span style="color:var(--blue)">${estimate}</span>
+      </div>
+    </div>`, estimate };
+}
+
+// ========== APP SHELL ==========
+const app = document.getElementById('app');
+const toast = document.getElementById('toast');
+
+// ========== UI LAYER ==========
+let currentView = 'home';
+let questionnaireStep = 0;
+let questionnaireAnswers = {};
+
+// ========== BADGE HELPER ==========
+function getBadge(tool, compact) {
+  if (tool.access === 'vpn') return { cls:'badge-vpn', txt:'🌐需VPN' };
+  if (tool.cost === 'free') return { cls:'badge-free', txt: compact ? '🆓' : '🆓免费' };
+  if (tool.cost === 'high') return { cls:'badge-paid', txt: compact ? '💰💰' : '💰付费' };
+  return { cls:'badge-paid', txt: compact ? '💰' : '💰付费' };
+}
+function getBorderColor(tool) {
+  if (tool.access === 'vpn') return 'var(--orange)';
+  if (tool.cost === 'free') return 'var(--green)';
+  return 'var(--blue)';
+}
+
+// ========== RENDER HOME ==========
+function renderHome() {
+  currentView = 'home';
+  questionnaireStep = 0;
+  questionnaireAnswers = {};
+  history.replaceState(null, '', window.location.pathname);
+
+  const quickTagsHTML = [
+    { label:"做报告PPT", kw:"PPT" },
+    { label:"代码复现",  kw:"算法复现" },
+    { label:"论文写作",  kw:"论文" },
+    { label:"设计出图",  kw:"海报" },
+    { label:"视频制作",  kw:"视频" },
+    { label:"搜索研究",  kw:"调研" },
+  ].map(t => `<span class="quick-tag" data-kw="${t.kw}">${t.label}</span>`).join('');
+
+  app.innerHTML = `
+    <button class="theme-toggle" id="themeToggle" title="切换深色模式">🌙</button>
+    <div class="app-header">
+      <h1>🤖 AI 搭档推荐助手</h1>
+      <p>112 平台，找到最高性价比的 AI 搭配方案</p>
+    </div>
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="输入工作场景、平台名或关键词..." autocomplete="off">
+      <div class="search-suggestions" id="searchSuggestions"></div>
+    </div>
+    <div class="quick-tags" id="quickTags">
+      ${quickTagsHTML}
+    </div>
+    <div class="divider">或者</div>
+    <div class="questionnaire-entry">
+      <div class="card" id="startQuestionnaire">
+        <span style="font-size:1.5rem">🧭</span>
+        <div>
+          <div style="font-weight:600">不知道选什么？</div>
+          <div style="font-size:.8125rem;color:var(--gray-500)">3 步帮你精准匹配</div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  // Event: real-time search with suggestions
+  const searchInput = document.getElementById('searchInput');
+  const suggestionsEl = document.getElementById('searchSuggestions');
+  let suggestionIndex = -1;
+  let suggestionItems = [];
+
+  function showSuggestions(keyword) {
+    const kw = keyword.trim().toLowerCase();
+    if (!kw) { suggestionsEl.classList.remove('open'); suggestionItems = []; suggestionIndex = -1; return; }
+
+    const matchedScenarios = SCENARIOS.filter(s =>
+      s.scenario.toLowerCase().includes(kw) ||
+      s.tags.some(t => t.toLowerCase().includes(kw)) ||
+      s.description.toLowerCase().includes(kw)
+    ).slice(0, 5);
+
+    const matchedPlatforms = PLATFORMS.filter(p =>
+      p.name.toLowerCase().includes(kw) ||
+      p.vendor.toLowerCase().includes(kw) ||
+      p.tags.some(t => t.toLowerCase().includes(kw)) ||
+      p.category.toLowerCase().includes(kw)
+    ).slice(0, 5);
+
+    if (matchedScenarios.length === 0 && matchedPlatforms.length === 0) {
+      suggestionsEl.classList.remove('open'); suggestionItems = []; suggestionIndex = -1; return;
+    }
+
+    let html = '';
+    if (matchedScenarios.length > 0) {
+      html += `<div class="suggestion-group-label">📋 场景</div>`;
+      html += matchedScenarios.map((s, i) => {
+        const idx = i;
+        return `<div class="suggestion-item" data-type="scenario" data-id="${s.id}" data-idx="${idx}">
+          <span class="sug-name">${highlightMatch(s.scenario, kw)}</span>
+          <span class="sug-meta">${s.cost}</span>
+        </div>`;
+      }).join('');
+    }
+    if (matchedPlatforms.length > 0) {
+      const offset = matchedScenarios.length;
+      html += `<div class="suggestion-group-label">🔧 平台</div>`;
+      html += matchedPlatforms.map((p, i) => {
+        const idx = offset + i;
+        return `<div class="suggestion-item" data-type="platform" data-id="${p.id}" data-idx="${idx}">
+          <span class="sug-name">${highlightMatch(p.name, kw)}</span>
+          <span class="sug-meta">${p.vendor} · ${p.category}</span>
+        </div>`;
+      }).join('');
+    }
+
+    suggestionsEl.innerHTML = html;
+    suggestionsEl.classList.add('open');
+    suggestionItems = [...suggestionsEl.querySelectorAll('.suggestion-item')];
+    suggestionIndex = -1;
+    suggestionItems.forEach(s => s.classList.remove('active'));
+  }
+
+  const debouncedShowSuggestions = debounce(showSuggestions, 280);
+
+  searchInput.addEventListener('input', e => {
+    debouncedShowSuggestions(e.target.value);
+  });
+
+  searchInput.addEventListener('keydown', e => {
+    suggestionItems = [...suggestionsEl.querySelectorAll('.suggestion-item')];
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      suggestionIndex = Math.min(suggestionIndex + 1, suggestionItems.length - 1);
+      updateSuggestionHighlight();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      suggestionIndex = Math.max(suggestionIndex - 1, -1);
+      updateSuggestionHighlight();
+    } else if (e.key === 'Enter') {
+      if (suggestionIndex >= 0 && suggestionItems[suggestionIndex]) {
+        e.preventDefault();
+        suggestionItems[suggestionIndex].click();
+      } else {
+        handleSearch(e.target.value);
+      }
+    } else if (e.key === 'Escape') {
+      suggestionsEl.classList.remove('open');
+      suggestionIndex = -1;
+    }
+  });
+
+  function updateSuggestionHighlight() {
+    suggestionItems.forEach((s, i) => s.classList.toggle('active', i === suggestionIndex));
+  }
+
+  // Click on suggestion
+  suggestionsEl.addEventListener('click', e => {
+    const item = e.target.closest('.suggestion-item');
+    if (!item) return;
+    suggestionsEl.classList.remove('open');
+    searchInput.value = '';
+    if (item.dataset.type === 'scenario') {
+      const scenario = SCENARIOS.find(s => s.id === item.dataset.id);
+      if (scenario) renderResults(scenario);
+    } else {
+      const platform = PLATFORMS.find(p => p.id === item.dataset.id);
+      if (platform) renderPlatformList([platform]);
+    }
+  });
+
+  // Click outside closes suggestions
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.search-box')) {
+      suggestionsEl.classList.remove('open');
+    }
+  });
+
+  // Event: quick tags
+  document.getElementById('quickTags').addEventListener('click', e => {
+    const tag = e.target.closest('.quick-tag');
+    if (tag) handleSearch(tag.dataset.kw);
+  });
+
+  // Event: questionnaire entry
+  document.getElementById('startQuestionnaire').addEventListener('click', () => {
+    renderQuestionnaire();
+  });
+}
+
+// ========== HANDLE SEARCH ==========
+function handleSearch(keyword) {
+  const result = searchEngine(keyword);
+
+  if (result.type === 'empty') return;
+
+  if (result.type === 'exact') {
+    renderResults(result.scenarios[0]);
+  } else if (result.type === 'scenario-list') {
+    renderScenarioList(result.scenarios, result.fuzzy ? '模糊匹配到以下场景：' : '找到以下场景：');
+  } else if (result.type === 'platform-list') {
+    renderPlatformList(result.platforms);
+  } else if (result.type === 'no-match') {
+    renderNoMatch(keyword);
+  }
+}
+
+// ========== RENDER SCENARIO LIST ==========
+function renderScenarioList(scenarios, title) {
+  currentView = 'scenario-list';
+
+  const items = scenarios.map(s => `
+    <div class="scenario-item" data-id="${s.id}">
+      <div>
+        <div class="scenario-name">${s.scenario}</div>
+        <div class="scenario-tags">${s.tags.slice(0,4).join(' · ')} · ${s.cost}</div>
+      </div>
+      <span style="color:var(--gray-300)">→</span>
+    </div>
+  `).join('');
+
+  app.innerHTML = `
+    <button class="back-link" id="backHome">← 返回首页</button>
+    <div class="section-title">${title}（${scenarios.length} 个）</div>
+    <div class="scenario-list" id="scenarioList">${items}</div>
+  `;
+
+  document.getElementById('backHome').addEventListener('click', renderHome);
+  document.getElementById('scenarioList').addEventListener('click', e => {
+    const item = e.target.closest('.scenario-item');
+    if (item) {
+      const scenario = SCENARIOS.find(s => s.id === item.dataset.id);
+      if (scenario) renderResults(scenario);
+    }
+  });
+}
+
+// ========== RENDER PLATFORM LIST ==========
+function renderPlatformList(platforms) {
+  currentView = 'platform-list';
+
+  const items = platforms.map(p => {
+    const b = getBadge(p);
+    return `
+      <div class="card" style="cursor:default;margin-bottom:8px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div style="font-weight:600">${p.name}</div>
+          <span class="badge ${b.cls}">${b.txt}</span>
+        </div>
+        <div style="font-size:.8125rem;color:var(--gray-500);margin-top:4px">${p.vendor} · ${p.category}</div>
+        <div style="font-size:.8125rem;margin-top:6px">${p.strengths.slice(0,4).join(' · ')}</div>
+        <div style="font-size:.75rem;color:var(--gray-500);margin-top:4px">${p.free}</div>
+      </div>
+    `;
+  }).join('');
+
+  app.innerHTML = `
+    <button class="back-link" id="backHome">← 返回首页</button>
+    <div class="section-title">找到 ${platforms.length} 个相关平台</div>
+    ${items}
+    <div style="text-align:center;margin-top:20px;color:var(--gray-500);font-size:.875rem">
+      没找到想要的？<a id="tryQuestionnaire" style="color:var(--blue);cursor:pointer">试试问卷模式 →</a>
+    </div>
+  `;
+
+  document.getElementById('backHome').addEventListener('click', renderHome);
+  document.getElementById('tryQuestionnaire')?.addEventListener('click', () => renderQuestionnaire());
+}
+
+// ========== RENDER NO MATCH ==========
+function renderNoMatch(keyword) {
+  currentView = 'no-match';
+  app.innerHTML = `
+    <button class="back-link" id="backHome">← 返回首页</button>
+    <div class="empty-state">
+      <div class="empty-icon">🔍</div>
+      <p>没有找到与"${escapeHtml(keyword)}"相关的结果</p>
+      <p style="font-size:.875rem">试试换个关键词，或使用问卷精准匹配</p>
+      <button class="btn btn-primary" id="gotoQuestionnaire">🧭 3 步精准匹配</button>
+    </div>
+    <div class="section-title" style="margin-top:20px">你可能感兴趣的场景：</div>
+    <div class="scenario-list" id="fallbackScenarios">
+      ${SCENARIOS.slice(0, 5).map(s => `
+        <div class="scenario-item" data-id="${s.id}">
+          <div>
+            <div class="scenario-name">${s.scenario}</div>
+            <div class="scenario-tags">${s.tags.slice(0,4).join(' · ')}</div>
+          </div>
+          <span style="color:var(--gray-300)">→</span>
+        </div>
+      `).join('')}
+    </div>
+  `;
+
+  document.getElementById('backHome').addEventListener('click', renderHome);
+  document.getElementById('gotoQuestionnaire')?.addEventListener('click', () => renderQuestionnaire());
+  document.getElementById('fallbackScenarios')?.addEventListener('click', e => {
+    const item = e.target.closest('.scenario-item');
+    if (item) {
+      const scenario = SCENARIOS.find(s => s.id === item.dataset.id);
+      if (scenario) renderResults(scenario);
+    }
+  });
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function highlightMatch(text, keyword) {
+  const escaped = escapeHtml(text);
+  if (!keyword) return escaped;
+  const regex = new RegExp(`(${keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+  return escaped.replace(regex, '<mark style="background:#fef08a;border-radius:2px;padding:0 1px">$1</mark>');
+}
+
+// ========== RENDER QUESTIONNAIRE ==========
+function renderQuestionnaire() {
+  currentView = 'questionnaire';
+  questionnaireStep = 0;
+  questionnaireAnswers = {};
+  renderQuestionStep();
+}
+
+function renderQuestionStep() {
+  // Skip questions that don't apply based on previous answers
+  const q = QUESTIONNAIRE[questionnaireStep];
+  if (q.skipIf && q.skipIf(questionnaireAnswers)) {
+    if (questionnaireStep < QUESTIONNAIRE.length - 1) {
+      questionnaireStep++;
+      renderQuestionStep();
+    } else {
+      finishQuestionnaire();
+    }
+    return;
+  }
+
+  const dots = QUESTIONNAIRE.map((qst, i) => {
+    if (qst.skipIf && qst.skipIf(questionnaireAnswers)) return '';
+    let cls = 'step-dot';
+    if (i < questionnaireStep) cls += ' done';
+    if (i === questionnaireStep) cls += ' active';
+    return `<span class="${cls}"></span>`;
+  }).filter(Boolean).join('');
+
+  const options = q.options.map(opt => `
+    <div class="card option-card" data-answer="${opt.id}">
+      <span class="icon">${opt.icon}</span>
+      <span class="label">${opt.label}</span>
+    </div>
+  `).join('');
+
+  app.innerHTML = `
+    <button class="back-link" id="backHome">← 返回首页</button>
+    <div class="step-indicator">${dots}</div>
+    <div class="questionnaire-title">${q.title}</div>
+    <div class="options-grid" id="optionsGrid">${options}</div>
+    <div style="text-align:center;margin-top:16px">
+      <span style="font-size:.75rem;color:var(--gray-500)">步骤 ${questionnaireStep + 1} / ${QUESTIONNAIRE.length}</span>
+    </div>
+  `;
+
+  document.getElementById('backHome').addEventListener('click', renderHome);
+  document.getElementById('optionsGrid').addEventListener('click', e => {
+    const card = e.target.closest('.option-card');
+    if (!card) return;
+
+    // Visual selection
+    document.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+
+    const answer = card.dataset.answer;
+    questionnaireAnswers[QUESTIONNAIRE[questionnaireStep].id] = answer;
+
+    // Delay to show selection feedback then advance
+    const capturingStep = questionnaireStep;
+    setTimeout(() => {
+      if (capturingStep !== questionnaireStep) return; // Guard against rapid clicks
+      if (questionnaireStep < QUESTIONNAIRE.length - 1) {
+        questionnaireStep++;
+        renderQuestionStep();
+      } else {
+        finishQuestionnaire();
+      }
+    }, 200);
+  });
+}
+
+function finishQuestionnaire() {
+  const scenarios = runQuestionnaire(questionnaireAnswers);
+  if (scenarios.length === 1) {
+    renderResults(scenarios[0], true);
+  } else {
+    renderScenarioList(scenarios, '根据你的选择，推荐以下场景：');
+  }
+}
+
+// ========== RENDER RESULTS ==========
+function renderResults(scenario, fromQuestionnaire) {
+  currentView = 'results';
+  syncHash(scenario.id);
+
+  const workflowHTML = scenario.workflow.map((w, i) => {
+    const tool = PLATFORMS.find(p => p.id === w.toolId);
+    if (!tool) return '';
+    const b = getBadge(tool);
+    return `
+      <div class="workflow-card" style="border-left-color:${getBorderColor(tool)}">
+        <div class="step-num">步骤 ${i+1}</div>
+        <div class="step-desc">${w.step}</div>
+        <div class="tool-name">
+          <strong>${tool.name}</strong>
+          <span class="badge ${b.cls}">${b.txt}</span>
+        </div>
+        <div class="reason">💡 ${w.reason}</div>
+      </div>
+    `;
+  }).join('');
+
+  // Alternatives
+  const altKeys = Object.keys(scenario.alternatives || {});
+  const hasAlternatives = altKeys.length > 0;
+  let altHTML = '';
+  if (hasAlternatives) {
+    altHTML = altKeys.map(toolId => {
+      const original = PLATFORMS.find(p => p.id === toolId);
+      const altIds = scenario.alternatives[toolId];
+      const alts = altIds.map(aid => PLATFORMS.find(p => p.id === aid)).filter(Boolean);
+      return alts.map(alt => {
+        const b = getBadge(alt);
+        return `
+        <div class="alt-item">
+          <div>
+            <span style="text-decoration:line-through;color:var(--gray-500);margin-right:8px">${original?.name||toolId}</span>
+            <span>→</span>
+            <strong style="margin-left:8px">${alt.name}</strong>
+            <span class="badge ${b.cls}">${b.txt}</span>
+          </div>
+          <span style="font-size:.75rem;color:var(--gray-500)">${alt.strengths[0]}</span>
+        </div>
+      `;
+        });
+    }).join('');
+  }
+
+  // Also useful
+  const alsoUseful = getAlsoUseful(scenario);
+  const alsoHTML = alsoUseful.map(p => {
+    const b = getBadge(p, true);
+    return `
+    <div class="also-card">
+      <div class="tool-name">${p.name}</div>
+      <div class="tool-desc">${p.strengths.slice(0,2).join(' · ')}</div>
+      <span class="badge ${b.cls}" style="margin-top:6px">${b.txt}</span>
+    </div>
+  `; }).join('');
+
+  // Build copy text
+  const copyText = `【AI 搭档推荐】${scenario.scenario} — ${scenario.cost}\n\n` +
+    scenario.workflow.map((w,i) => {
+      const tool = PLATFORMS.find(p => p.id === w.toolId);
+      return `${i+1}. ${w.step}\n   平台：${tool?.name||w.toolId} (${tool?.url||''})\n   理由：${w.reason}`;
+    }).join('\n\n');
+
+  app.innerHTML = `
+    <button class="back-link" id="backHome">← 返回首页</button>
+    <div class="result-header">
+      <h2>${fromQuestionnaire ? '🧭 ' : ''}${scenario.scenario}</h2>
+      <div style="font-size:.8125rem;color:var(--gray-500);margin-top:4px">${scenario.description}</div>
+      <span class="cost-badge">💰 预估成本：${scenario.cost}</span>
+    </div>
+
+    <div class="section-title">📋 推荐工作流</div>
+    ${workflowHTML}
+
+    <div class="section-title" style="margin-top:16px">💰 费用明细</div>
+    ${(() => { const cb = renderCostBreakdown(scenario); scenario._estimatedCost = cb.estimate; return cb.html; })()}
+
+    <div class="btn-group">
+      <button class="btn btn-primary" id="copyBtn">📋 复制方案</button>
+      ${fromQuestionnaire ? `<button class="btn btn-outline" id="retryQuestionnaire">🔄 重新选择</button>` : ''}
+    </div>
+
+    ${hasAlternatives ? `
+    <div class="alt-section">
+      <div class="alt-toggle" id="altToggle">🔀 查看替代方案</div>
+      <div class="alt-content" id="altContent">${altHTML}</div>
+    </div>
+    ` : ''}
+
+    <div class="compare-section">
+      <div class="compare-toggle" id="compareToggle">📊 同类平台对比</div>
+      ${renderCompareTable(
+        (() => {
+          const allTools = scenario.workflow.map(w => PLATFORMS.find(p => p.id === w.toolId)).filter(Boolean);
+          const mainTool = allTools[0];
+          if (!mainTool) return [];
+          const similar = getSimilarPlatforms(mainTool, 3);
+          if (!similar.find(s => s.id === mainTool.id)) similar.unshift(mainTool);
+          return [mainTool, ...similar.filter(s => s.id !== mainTool.id)];
+        })(),
+        scenario.workflow[0]?.toolId
+      )}
+    </div>
+
+    ${alsoUseful.length > 0 ? `
+    <div class="also-useful">
+      <h3>🔧 你可能也会用到的工具</h3>
+      <div class="also-scroll">${alsoHTML}</div>
+    </div>
+    ` : ''}
+  `;
+
+  // Events
+  document.getElementById('backHome').addEventListener('click', renderHome);
+  document.getElementById('copyBtn').addEventListener('click', () => {
+    navigator.clipboard.writeText(copyText).then(() => {
+      showToast('✅ 方案已复制到剪贴板');
+    }).catch(() => {
+      showToast('⚠️ 复制失败，请手动选择');
+    });
+  });
+  document.getElementById('retryQuestionnaire')?.addEventListener('click', () => renderQuestionnaire());
+
+  const altToggle = document.getElementById('altToggle');
+  const altContent = document.getElementById('altContent');
+  if (altToggle && altContent) {
+    altToggle.addEventListener('click', () => {
+      const isOpen = altContent.classList.toggle('open');
+      altToggle.textContent = isOpen ? '🔀 收起替代方案' : '🔀 查看替代方案';
+    });
+  }
+
+  const compareToggle = document.getElementById('compareToggle');
+  const compareContent = document.getElementById('compareContent');
+  if (compareToggle && compareContent) {
+    compareToggle.addEventListener('click', () => {
+      const isOpen = compareContent.classList.toggle('open');
+      compareToggle.textContent = isOpen ? '📊 收起对比' : '📊 同类平台对比';
+    });
+  }
+}
+
+// ========== TOAST ==========
+let toastTimer;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+}
+
+// ========== THEME ==========
+function initTheme() {
+  const saved = localStorage.getItem('theme');
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const theme = saved || (prefersDark ? 'dark' : 'light');
+  applyTheme(theme);
+}
+function applyTheme(theme) {
+  if (theme === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    localStorage.setItem('theme', 'dark');
+  } else {
+    document.documentElement.removeAttribute('data-theme');
+    localStorage.setItem('theme', 'light');
+  }
+  updateThemeIcon();
+}
+function updateThemeIcon() {
+  const btn = document.getElementById('themeToggle');
+  if (btn) {
+    const isDark = document.documentElement.hasAttribute('data-theme');
+    btn.textContent = isDark ? '☀️' : '🌙';
+  }
+}
+function toggleTheme() {
+  const isDark = document.documentElement.hasAttribute('data-theme');
+  applyTheme(isDark ? 'light' : 'dark');
+}
+
+// ========== URL HASH ==========
+function syncHash(scenarioId) {
+  if (scenarioId && window.location.hash !== '#' + scenarioId) {
+    history.replaceState(null, '', '#' + scenarioId);
+  }
+}
+function loadFromHash() {
+  const hash = window.location.hash.slice(1);
+  if (hash) {
+    const scenario = SCENARIOS.find(s => s.id === hash);
+    if (scenario) return scenario;
+  }
+  return null;
+}
+
+// ========== KEYBOARD SHORTCUTS ==========
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && document.activeElement === document.body && currentView === 'home') {
+    e.preventDefault();
+    document.getElementById('searchInput')?.focus();
+  }
+  if (e.key === 'Escape' && currentView !== 'home') {
+    renderHome();
+  }
+});
+
+// ========== INIT ==========
+initTheme();
+const hashScenario = loadFromHash();
+if (hashScenario) {
+  renderResults(hashScenario);
+} else {
+  renderHome();
+}
+
+// Bind theme toggle globally (re-binds after each render via event delegation)
+document.addEventListener('click', e => {
+  if (e.target.closest('#themeToggle')) {
+    toggleTheme();
+  }
+});
+</script>
+</body>
+</html>
