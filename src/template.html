@@ -35,6 +35,12 @@ body {
   color: var(--gray-900);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  font-size: 15px;
+}
+
+h1, h2, .section-title {
+  font-family: "Noto Serif SC", "Source Han Serif SC", "STSong", "Songti SC", "SimSun", "Georgia", "Times New Roman", serif;
+  letter-spacing: 0.02em;
 }
 
 .app-container {
@@ -49,8 +55,8 @@ body {
   text-align: center;
   padding: 24px 0 16px;
 }
-.app-header h1 { font-size: 1.5rem; font-weight: 700; }
-.app-header p { color: var(--gray-500); font-size: .875rem; margin-top: 4px; }
+.app-header h1 { font-size: 2rem; font-weight: 700; letter-spacing: 0.03em; }
+.app-header p { color: var(--gray-500); font-size: .875rem; margin-top: 6px; }
 
 /* ========== Search Box ========== */
 .search-box {
@@ -240,7 +246,7 @@ body {
 .back-link:hover { color: var(--blue); }
 
 .result-header { margin-bottom: 20px; }
-.result-header h2 { font-size: 1.25rem; }
+.result-header h2 { font-size: 1.5rem; }
 .result-header .cost-badge {
   display: inline-block;
   margin-top: 4px;
@@ -258,7 +264,8 @@ body {
   padding: 16px;
   margin-bottom: 12px;
   box-shadow: var(--shadow);
-  border-left: 4px solid var(--blue);
+  border-top: 3px solid var(--blue);
+  border-left: none;
 }
 .workflow-card .step-num {
   font-size: .75rem;
@@ -459,7 +466,7 @@ body {
 
 /* ========== Utility ========== */
 .hidden { display: none !important; }
-.section-title { font-size: 1rem; font-weight: 600; margin-bottom: 12px; }
+.section-title { font-size: 1.0625rem; font-weight: 600; margin-bottom: 12px; letter-spacing: 0.04em; color: var(--gray-700); }
 
 /* ========== Scenario List (for partial match) ========== */
 .scenario-list { display: flex; flex-direction: column; gap: 8px; }
@@ -477,11 +484,15 @@ body {
 .scenario-item .scenario-name { font-weight: 500; }
 .scenario-item .scenario-tags { font-size: .75rem; color: var(--gray-500); }
 
+/* ========== Results Section Spacing ========== */
+.result-section { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--gray-200); }
+.result-section:first-of-type { margin-top: 0; padding-top: 0; border-top: none; }
+
 /* ========== Responsive ========== */
 @media (max-width: 480px) {
   .app-container { padding: 12px; }
   .app-header { padding: 16px 0 12px; }
-  .app-header h1 { font-size: 1.25rem; }
+  .app-header h1 { font-size: 1.625rem; }
 }
 
 /* ========== Theme Toggle ========== */
@@ -504,41 +515,42 @@ body {
 
 /* ========== Dark Mode ========== */
 [data-theme="dark"] {
-  --gray-50: #1a1a2e;
-  --gray-100: #16213e;
-  --gray-200: #2a2a4a;
-  --gray-300: #3d3d5c;
-  --gray-500: #8888aa;
-  --gray-700: #bbbbcc;
-  --gray-900: #e0e0e0;
-  --blue: #60a5fa;
-  --blue-light: #1e3a5f;
+  --gray-50: #1c1c1f;
+  --gray-100: #27272a;
+  --gray-200: #3f3f46;
+  --gray-300: #52525b;
+  --gray-500: #a1a1aa;
+  --gray-700: #d4d4d8;
+  --gray-900: #e4e4e7;
+  --blue: #6b9fd4;
+  --blue-light: #1e2d3d;
   --green: #4ade80;
   --green-light: #14532d;
   --orange: #fb923c;
   --orange-light: #431407;
-  --shadow: 0 1px 3px rgba(0,0,0,.3);
-  --shadow-md: 0 4px 6px rgba(0,0,0,.4);
+  --shadow: 0 1px 3px rgba(0,0,0,.4);
+  --shadow-md: 0 4px 6px rgba(0,0,0,.5);
 }
-[data-theme="dark"] body { background: #0f0f23; }
+[data-theme="dark"] body { background: #1a1a1c; }
 [data-theme="dark"] .card,
 [data-theme="dark"] .search-box input,
 [data-theme="dark"] .alt-item,
 [data-theme="dark"] .also-card,
 [data-theme="dark"] .scenario-item,
 [data-theme="dark"] .compare-table,
-[data-theme="dark"] .workflow-card { background: #1a1a2e; }
-[data-theme="dark"] .compare-table th { background: #16213e; }
+[data-theme="dark"] .workflow-card { background: #212124; }
+[data-theme="dark"] .compare-table th { background: #27272a; }
 [data-theme="dark"] .compare-toggle,
-[data-theme="dark"] .alt-toggle { background: #16213e; }
-[data-theme="dark"] .theme-toggle { background: #1a1a2e; border-color: #2a2a4a; }
-[data-theme="dark"] .search-box input { color: #e0e0e0; }
-[data-theme="dark"] .search-box input::placeholder { color: #6b7280; }
-[data-theme="dark"] .search-suggestions { background: #1a1a2e; border-color: #2a2a4a; }
+[data-theme="dark"] .alt-toggle { background: #27272a; }
+[data-theme="dark"] .theme-toggle { background: #212124; border-color: #3f3f46; }
+[data-theme="dark"] .search-box input { color: #e4e4e7; }
+[data-theme="dark"] .search-box input::placeholder { color: #71717a; }
+[data-theme="dark"] .search-suggestions { background: #212124; border-color: #3f3f46; }
 [data-theme="dark"] .suggestion-item:hover,
-[data-theme="dark"] .suggestion-item.active { background: #1e3a5f; }
-[data-theme="dark"] .quick-tag { background: #1a1a2e; border-color: #2a2a4a; }
-[data-theme="dark"] mark { color: #000; }
+[data-theme="dark"] .suggestion-item.active { background: #2a2d33; }
+[data-theme="dark"] .quick-tag { background: #212124; border-color: #3f3f46; }
+[data-theme="dark"] mark { color: #1a1a1c; }
+[data-theme="dark"] .result-section { border-top-color: var(--gray-200); }
 
 /* ========== View Transitions ========== */
 #app { animation: fadeIn .25s ease; }
@@ -742,8 +754,8 @@ function renderHome() {
   app.innerHTML = `
     <button class="theme-toggle" id="themeToggle" title="切换深色模式">🌙</button>
     <div class="app-header">
-      <h1>🤖 AI 搭档推荐助手</h1>
-      <p>112 平台，找到最高性价比的 AI 搭配方案</p>
+      <h1>AI 搭档推荐助手</h1>
+      <p>112 个平台，找到你的 AI 最佳搭配</p>
     </div>
     <div class="search-box">
       <input type="text" id="searchInput" placeholder="输入工作场景、平台名或关键词..." autocomplete="off">
@@ -755,7 +767,7 @@ function renderHome() {
     <div class="divider">或者</div>
     <div class="questionnaire-entry">
       <div class="card" id="startQuestionnaire">
-        <span style="font-size:1.5rem">🧭</span>
+        <span style="font-size:1.25rem;font-weight:300;color:var(--gray-500);width:40px;height:40px;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--gray-200);border-radius:50%">?</span>
         <div>
           <div style="font-weight:600">不知道选什么？</div>
           <div style="font-size:.8125rem;color:var(--gray-500)">3 步帮你精准匹配</div>
@@ -793,7 +805,7 @@ function renderHome() {
 
     let html = '';
     if (matchedScenarios.length > 0) {
-      html += `<div class="suggestion-group-label">📋 场景</div>`;
+      html += `<div class="suggestion-group-label">场景</div>`;
       html += matchedScenarios.map((s, i) => {
         const idx = i;
         return `<div class="suggestion-item" data-type="scenario" data-id="${s.id}" data-idx="${idx}">
@@ -804,7 +816,7 @@ function renderHome() {
     }
     if (matchedPlatforms.length > 0) {
       const offset = matchedScenarios.length;
-      html += `<div class="suggestion-group-label">🔧 平台</div>`;
+      html += `<div class="suggestion-group-label">平台</div>`;
       html += matchedPlatforms.map((p, i) => {
         const idx = offset + i;
         return `<div class="suggestion-item" data-type="platform" data-id="${p.id}" data-idx="${idx}">
@@ -920,12 +932,14 @@ function renderScenarioList(scenarios, title) {
   `).join('');
 
   app.innerHTML = `
+    <button class="theme-toggle" id="themeToggle" title="切换深色模式">🌙</button>
     <button class="back-link" id="backHome">← 返回首页</button>
     <div class="section-title">${title}（${scenarios.length} 个）</div>
     <div class="scenario-list" id="scenarioList">${items}</div>
   `;
 
   document.getElementById('backHome').addEventListener('click', renderHome);
+  updateThemeIcon();
   document.getElementById('scenarioList').addEventListener('click', e => {
     const item = e.target.closest('.scenario-item');
     if (item) {
@@ -955,6 +969,7 @@ function renderPlatformList(platforms) {
   }).join('');
 
   app.innerHTML = `
+    <button class="theme-toggle" id="themeToggle" title="切换深色模式">🌙</button>
     <button class="back-link" id="backHome">← 返回首页</button>
     <div class="section-title">找到 ${platforms.length} 个相关平台</div>
     ${items}
@@ -964,6 +979,7 @@ function renderPlatformList(platforms) {
   `;
 
   document.getElementById('backHome').addEventListener('click', renderHome);
+  updateThemeIcon();
   document.getElementById('tryQuestionnaire')?.addEventListener('click', () => renderQuestionnaire());
 }
 
@@ -971,12 +987,13 @@ function renderPlatformList(platforms) {
 function renderNoMatch(keyword) {
   currentView = 'no-match';
   app.innerHTML = `
+    <button class="theme-toggle" id="themeToggle" title="切换深色模式">🌙</button>
     <button class="back-link" id="backHome">← 返回首页</button>
     <div class="empty-state">
       <div class="empty-icon">🔍</div>
       <p>没有找到与"${escapeHtml(keyword)}"相关的结果</p>
       <p style="font-size:.875rem">试试换个关键词，或使用问卷精准匹配</p>
-      <button class="btn btn-primary" id="gotoQuestionnaire">🧭 3 步精准匹配</button>
+      <button class="btn btn-primary" id="gotoQuestionnaire">3 步精准匹配</button>
     </div>
     <div class="section-title" style="margin-top:20px">你可能感兴趣的场景：</div>
     <div class="scenario-list" id="fallbackScenarios">
@@ -993,6 +1010,7 @@ function renderNoMatch(keyword) {
   `;
 
   document.getElementById('backHome').addEventListener('click', renderHome);
+  updateThemeIcon();
   document.getElementById('gotoQuestionnaire')?.addEventListener('click', () => renderQuestionnaire());
   document.getElementById('fallbackScenarios')?.addEventListener('click', e => {
     const item = e.target.closest('.scenario-item');
@@ -1053,6 +1071,7 @@ function renderQuestionStep() {
   `).join('');
 
   app.innerHTML = `
+    <button class="theme-toggle" id="themeToggle" title="切换深色模式">🌙</button>
     <button class="back-link" id="backHome">← 返回首页</button>
     <div class="step-indicator">${dots}</div>
     <div class="questionnaire-title">${q.title}</div>
@@ -1063,6 +1082,7 @@ function renderQuestionStep() {
   `;
 
   document.getElementById('backHome').addEventListener('click', renderHome);
+  updateThemeIcon();
   document.getElementById('optionsGrid').addEventListener('click', e => {
     const card = e.target.closest('.option-card');
     if (!card) return;
@@ -1107,7 +1127,7 @@ function renderResults(scenario, fromQuestionnaire) {
     if (!tool) return '';
     const b = getBadge(tool);
     return `
-      <div class="workflow-card" style="border-left-color:${getBorderColor(tool)}">
+      <div class="workflow-card" style="border-top-color:${getBorderColor(tool)}">
         <div class="step-num">步骤 ${i+1}</div>
         <div class="step-desc">${w.step}</div>
         <div class="tool-name">
@@ -1165,33 +1185,38 @@ function renderResults(scenario, fromQuestionnaire) {
     }).join('\n\n');
 
   app.innerHTML = `
+    <button class="theme-toggle" id="themeToggle" title="切换深色模式">🌙</button>
     <button class="back-link" id="backHome">← 返回首页</button>
     <div class="result-header">
-      <h2>${fromQuestionnaire ? '🧭 ' : ''}${scenario.scenario}</h2>
+      <h2>${scenario.scenario}</h2>
       <div style="font-size:.8125rem;color:var(--gray-500);margin-top:4px">${scenario.description}</div>
-      <span class="cost-badge">💰 预估成本：${scenario.cost}</span>
+      <span class="cost-badge">预估成本：${scenario.cost}</span>
     </div>
 
-    <div class="section-title">📋 推荐工作流</div>
-    ${workflowHTML}
+    <section class="result-section">
+      <div class="section-title">推荐工作流</div>
+      ${workflowHTML}
+    </section>
 
-    <div class="section-title" style="margin-top:16px">💰 费用明细</div>
-    ${(() => { const cb = renderCostBreakdown(scenario); scenario._estimatedCost = cb.estimate; return cb.html; })()}
+    <section class="result-section">
+      <div class="section-title">费用明细</div>
+      ${(() => { const cb = renderCostBreakdown(scenario); scenario._estimatedCost = cb.estimate; return cb.html; })()}
+    </section>
 
     <div class="btn-group">
-      <button class="btn btn-primary" id="copyBtn">📋 复制方案</button>
-      ${fromQuestionnaire ? `<button class="btn btn-outline" id="retryQuestionnaire">🔄 重新选择</button>` : ''}
+      <button class="btn btn-primary" id="copyBtn">复制方案</button>
+      ${fromQuestionnaire ? `<button class="btn btn-outline" id="retryQuestionnaire">重新选择</button>` : ''}
     </div>
 
     ${hasAlternatives ? `
-    <div class="alt-section">
-      <div class="alt-toggle" id="altToggle">🔀 查看替代方案</div>
+    <section class="result-section alt-section">
+      <div class="alt-toggle" id="altToggle">查看替代方案</div>
       <div class="alt-content" id="altContent">${altHTML}</div>
-    </div>
+    </section>
     ` : ''}
 
-    <div class="compare-section">
-      <div class="compare-toggle" id="compareToggle">📊 同类平台对比</div>
+    <section class="result-section compare-section">
+      <div class="compare-toggle" id="compareToggle">同类平台对比</div>
       ${renderCompareTable(
         (() => {
           const allTools = scenario.workflow.map(w => PLATFORMS.find(p => p.id === w.toolId)).filter(Boolean);
@@ -1203,13 +1228,13 @@ function renderResults(scenario, fromQuestionnaire) {
         })(),
         scenario.workflow[0]?.toolId
       )}
-    </div>
+    </section>
 
     ${alsoUseful.length > 0 ? `
-    <div class="also-useful">
-      <h3>🔧 你可能也会用到的工具</h3>
+    <section class="result-section also-useful">
+      <h3>你可能也会用到的工具</h3>
       <div class="also-scroll">${alsoHTML}</div>
-    </div>
+    </section>
     ` : ''}
   `;
 
@@ -1229,7 +1254,7 @@ function renderResults(scenario, fromQuestionnaire) {
   if (altToggle && altContent) {
     altToggle.addEventListener('click', () => {
       const isOpen = altContent.classList.toggle('open');
-      altToggle.textContent = isOpen ? '🔀 收起替代方案' : '🔀 查看替代方案';
+      altToggle.textContent = isOpen ? '收起替代方案' : '查看替代方案';
     });
   }
 
@@ -1238,9 +1263,11 @@ function renderResults(scenario, fromQuestionnaire) {
   if (compareToggle && compareContent) {
     compareToggle.addEventListener('click', () => {
       const isOpen = compareContent.classList.toggle('open');
-      compareToggle.textContent = isOpen ? '📊 收起对比' : '📊 同类平台对比';
+      compareToggle.textContent = isOpen ? '收起对比' : '同类平台对比';
     });
   }
+
+  updateThemeIcon();
 }
 
 // ========== TOAST ==========
