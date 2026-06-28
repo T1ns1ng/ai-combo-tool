@@ -1,9 +1,9 @@
 const SCENARIOS = [
   // === 编程类 ===
   {
-    id:"slam-paper", scenario:"SLAM算法复现",
-    description:"复现一篇机器人/SLAM论文的算法，需要理解理论、搜代码、调试、写脚本",
-    tags:["编程","算法","机器人","论文","C++","Python"],
+    id:"algo-repro", scenario:"算法复现",
+    description:"复现一篇学术论文的算法，需要理解理论、搜索开源实现、调试代码、写实验脚本",
+    tags:["编程","算法","论文","C++","Python"],
     workflow:[
       { step:"理解算法理论", toolId:"deepseek-web", reason:"免费·1M上下文读论文·推理顶尖" },
       { step:"搜索论文/开源实现", toolId:"metaso", reason:"免费·中文搜索最强·引用来源" },
@@ -14,9 +14,9 @@ const SCENARIOS = [
     alternatives:{ "claude-code":["tongyi-lingma","codebuddy","cline"] }
   },
   {
-    id:"wechat-miniprogram", scenario:"微信小程序开发",
-    description:"从零开发一个微信小程序，涉及前端/后端/云开发/调试",
-    tags:["编程","小程序","微信","前端","后端"],
+    id:"miniprogram-dev", scenario:"小程序开发",
+    description:"从零开发一个小程序，涉及前端/后端/云开发/调试",
+    tags:["编程","小程序","前端","后端"],
     workflow:[
       { step:"需求分析与UI设计", toolId:"trae", reason:"免费·Builder模式自动拆解需求·多模态" },
       { step:"编写小程序前端代码", toolId:"codebuddy", reason:"永久免费·微信生态100%覆盖·20+文件工程级" },
@@ -91,9 +91,9 @@ const SCENARIOS = [
     alternatives:{}
   },
   {
-    id:"frontend-design-to-code", scenario:"设计稿转前端页面",
-    description:"将Figma/PSD设计稿转为高质量前端代码",
-    tags:["编程","前端","设计稿","Figma","HTML","CSS"],
+    id:"design-to-code", scenario:"设计稿转代码",
+    description:"将设计稿（Figma/PSD/截图）转为高质量代码",
+    tags:["编程","前端","设计稿","转换","HTML","CSS"],
     workflow:[
       { step:"设计稿→代码初步转换", toolId:"comate", reason:"试用·Figma设计稿→代码·中文提示词精度92%" },
       { step:"前端页面精细化调整", toolId:"trae", reason:"免费·AI原生IDE·多模态·前端快速开发" },
@@ -169,9 +169,9 @@ const SCENARIOS = [
 
   // === 设计/创意类 ===
   {
-    id:"poster-design", scenario:"中文海报/封面设计",
-    description:"设计中文营销海报、公众号封面、活动banner",
-    tags:["设计","海报","封面","中文","营销"],
+    id:"poster-design", scenario:"海报/封面设计",
+    description:"设计营销海报、公众号封面、活动banner等",
+    tags:["设计","海报","封面","营销"],
     workflow:[
       { step:"AI生成海报", toolId:"jimeng", reason:"日送66积分·中文文字生成最好·Seedream3.0" },
       { step:"免费补充生成", toolId:"doubao-draw", reason:"无限免费·入门友好·多模态" },
@@ -268,9 +268,9 @@ const SCENARIOS = [
 
   // === 工作流/自动化类 ===
   {
-    id:"build-ai-bot", scenario:"搭建AI客服/问答Bot",
-    description:"搭建一个面向用户的AI客服或FAQ问答机器人",
-    tags:["Bot","客服","自动化","工作流"],
+    id:"build-ai-bot", scenario:"搭建AI问答Bot",
+    description:"搭建一个面向用户的AI问答机器人（客服/FAQ/助手等场景）",
+    tags:["Bot","问答","自动化","工作流"],
     workflow:[
       { step:"Bot逻辑设计", toolId:"deepseek-web", reason:"免费·推理好·设计对话流程" },
       { step:"Bot搭建与发布", toolId:"coze", reason:"日3000次请求·插件丰富·多渠道发布" },
@@ -389,8 +389,8 @@ const SCENARIOS = [
   },
 
   {
-    id:"medical-ai", scenario:"医疗AI辅助诊断",
-    description:"利用AI辅助医学文献检索、影像分析、诊断建议、患者沟通",
+    id:"medical-ai", scenario:"医疗AI辅助",
+    description:"利用AI辅助医学文献检索、影像分析、诊断建议、患者沟通等",
     tags:["医疗","文献","影像","诊断"],
     workflow:[
       { step:"医学文献检索与分析", toolId:"metaso", reason:"免费·中文搜索最强·结构化答案" },

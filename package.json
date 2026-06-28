@@ -5,6 +5,8 @@
   "private": true,
   "scripts": {
     "build": "node scripts/build.js",
+    "build-mp": "node scripts/build-mp.js",
+    "build-all": "node scripts/build.js && node scripts/build-mp.js",
     "split": "node scripts/split.js",
     "start": "npx live-server . --port=3000"
   }

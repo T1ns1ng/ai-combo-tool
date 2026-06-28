@@ -36,10 +36,16 @@ body {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   font-size: 15px;
+  transition: background-color .3s, color .3s;
+}
+
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
 }
 
 h1, h2, .section-title {
-  font-family: "Noto Serif SC", "Source Han Serif SC", "STSong", "Songti SC", "SimSun", "Georgia", "Times New Roman", serif;
+  font-weight: 600;
   letter-spacing: 0.02em;
 }
 
@@ -48,6 +54,7 @@ h1, h2, .section-title {
   margin: 0 auto;
   padding: 16px;
   min-height: 100vh;
+  position: relative;
 }
 
 /* ========== Header ========== */
@@ -65,7 +72,7 @@ h1, h2, .section-title {
 }
 .search-box input {
   width: 100%;
-  padding: 14px 48px 14px 16px;
+  padding: 14px 48px 14px 42px;
   border: 2px solid var(--gray-200);
   border-radius: var(--radius-lg);
   font-size: 1rem;
@@ -73,17 +80,17 @@ h1, h2, .section-title {
   transition: border-color .15s;
   background: #fff;
 }
-.search-box input:focus { border-color: var(--blue); }
-.search-box .search-icon {
+.search-icon {
   position: absolute;
-  right: 16px;
+  left: 14px;
   top: 50%;
   transform: translateY(-50%);
-  font-size: 1.25rem;
-  color: var(--gray-500);
+  font-size: 1.125rem;
   pointer-events: none;
+  z-index: 1;
 }
-
+.search-box input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37,99,235,.12); }
+.search-box input:focus-visible { outline: none; }
 /* ========== Search Suggestions ========== */
 .search-suggestions {
   position: absolute;
@@ -147,7 +154,15 @@ h1, h2, .section-title {
   white-space: nowrap;
 }
 .quick-tag:hover { border-color: var(--blue); color: var(--blue); }
-.quick-tag:active { background: var(--blue-light); }
+.quick-tag:active { background: var(--gray-100); }
+.quick-tag.filled {
+  background: var(--blue);
+  color: #fff;
+  border-color: var(--blue);
+}
+.quick-tag.filled:hover { opacity: .85; color: #fff; }
+[data-theme="dark"] .quick-tag.filled { color: #fff; }
+[data-theme="dark"] .quick-tag.filled:hover { color: #fff; }
 
 /* ========== Divider ========== */
 .divider {
@@ -172,7 +187,6 @@ h1, h2, .section-title {
   padding: 20px;
   box-shadow: var(--shadow);
   border: 2px solid transparent;
-  cursor: pointer;
   transition: all .15s;
 }
 .card:hover { box-shadow: var(--shadow-md); }
@@ -192,6 +206,12 @@ h1, h2, .section-title {
   justify-content: center;
   font-size: 1rem;
   font-weight: 500;
+  cursor: pointer;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.questionnaire-entry .card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
 }
 
 /* ========== Step Indicator ========== */
@@ -226,8 +246,20 @@ h1, h2, .section-title {
   display: flex;
   align-items: center;
   gap: 12px;
+  cursor: pointer;
 }
-.option-card .icon { font-size: 1.5rem; }
+.option-card .icon {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--blue);
+  width: 40px; height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--blue-light);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
 .option-card .label { font-weight: 500; }
 
 /* ========== Results ========== */
@@ -246,7 +278,7 @@ h1, h2, .section-title {
 .back-link:hover { color: var(--blue); }
 
 .result-header { margin-bottom: 20px; }
-.result-header h2 { font-size: 1.5rem; }
+.result-header h2 { font-size: 1.5rem; margin-top: 8px; margin-bottom: 4px; }
 .result-header .cost-badge {
   display: inline-block;
   margin-top: 4px;
@@ -257,15 +289,59 @@ h1, h2, .section-title {
   background: var(--blue-light);
   color: var(--blue);
 }
+[data-theme="dark"] .result-header .cost-badge { background: var(--blue-light); color: var(--blue); }
+/* ========== Cost Mode Inline Toggle ========== */
+.cost-mode-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: .75rem;
+  color: var(--gray-500);
+  margin-bottom: 16px;
+}
+.cost-mode-inline .cost-label { margin-right: 2px; }
+.cost-mode-inline button {
+  background: none;
+  border: 1px solid var(--gray-200);
+  color: var(--gray-500);
+  cursor: pointer;
+  padding: 3px 10px;
+  border-radius: 100px;
+  font-size: .75rem;
+  font-weight: 500;
+  transition: all .15s;
+}
+.cost-mode-inline button:first-of-type { border-radius: 100px 0 0 100px; }
+.cost-mode-inline button:last-of-type { border-radius: 0 100px 100px 0; }
+.cost-mode-inline button + button { margin-left: -1px; }
+.cost-mode-inline button.active {
+  background: var(--blue);
+  color: #fff;
+  border-color: var(--blue);
+  z-index: 1;
+}
+.cost-mode-inline button:hover:not(.active) {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+[data-theme="dark"] .cost-mode-inline button {
+  border-color: #3f3f46;
+  color: #b8b8c0;
+}
+[data-theme="dark"] .cost-mode-inline button.active {
+  background: var(--blue);
+  color: #fff;
+  border-color: var(--blue);
+}
 
 .workflow-card {
   background: #fff;
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   padding: 16px;
   margin-bottom: 12px;
   box-shadow: var(--shadow);
-  border-top: 3px solid var(--blue);
-  border-left: none;
+  border-top: 4px solid var(--blue);
+  border-left: 4px solid var(--blue);
 }
 .workflow-card .step-num {
   font-size: .75rem;
@@ -288,6 +364,78 @@ h1, h2, .section-title {
   font-size: .8125rem;
   color: var(--gray-500);
   margin-top: 4px;
+}
+
+/* Fine-tune: clickable tool name */
+.workflow-card .tool-name {
+  cursor: pointer;
+  border-radius: 6px;
+  padding: 2px 6px;
+  margin: -2px -6px;
+  transition: background .15s;
+  user-select: none;
+  position: relative;
+}
+.workflow-card .tool-name:hover { background: var(--blue-light); }
+.workflow-card .tool-name .swap-hint {
+  font-size: .65rem;
+  color: var(--gray-300);
+  margin-left: 2px;
+  opacity: 0;
+  transition: opacity .15s;
+}
+.workflow-card .tool-name:hover .swap-hint { opacity: 1; }
+
+/* Inline swap picker */
+.inline-swap {
+  margin-top: 8px;
+  padding: 8px;
+  background: var(--gray-50);
+  border-radius: 8px;
+  border: 1px solid var(--gray-200);
+}
+.inline-swap-label {
+  font-size: .75rem;
+  color: var(--gray-500);
+  margin-bottom: 6px;
+}
+.inline-swap .plat-pick-item {
+  cursor: pointer;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: .8125rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: background .12s;
+}
+.inline-swap .plat-pick-item:hover { background: var(--blue-light); }
+.inline-swap .plat-pick-item + .plat-pick-item { margin-top: 2px; }
+.inline-swap .keep-current {
+  color: var(--gray-500);
+  font-size: .75rem;
+  padding: 4px 10px 0;
+  cursor: pointer;
+  text-align: right;
+}
+.inline-swap .keep-current:hover { color: var(--gray-700); }
+[data-theme="dark"] .inline-swap { background: #1a1a1d; border-color: #3f3f46; }
+[data-theme="dark"] .inline-swap .plat-pick-item:hover { background: #2a2d33; }
+[data-theme="dark"] .inline-swap .keep-current:hover { color: #d4d4d8; }
+
+/* Workflow step connector line */
+.result-section .workflow-card:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: -2px;
+  top: 100%;
+  width: 2px;
+  height: 12px;
+  background: var(--gray-200);
+  border-radius: 1px;
+}
+[data-theme="dark"] .result-section .workflow-card:not(:last-child)::after {
+  background: var(--gray-300);
 }
 
 /* ========== Badges ========== */
@@ -323,22 +471,71 @@ h1, h2, .section-title {
   border: 1px solid var(--blue);
 }
 .btn-outline:hover { background: var(--blue-light); }
+[data-theme="dark"] .btn-outline { background: #212124; }
+.btn-export {
+  color: var(--green);
+  border-color: var(--green);
+}
+.btn-export:hover {
+  background: var(--green-light);
+}
+[data-theme="dark"] .btn-export { background: #212124; }
 .btn-group { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
 
 /* ========== Alternatives ========== */
 .alt-section { margin-top: 20px; }
 .alt-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   width: 100%;
-  padding: 12px;
-  background: var(--gray-50);
-  border: 1px dashed var(--gray-300);
+  padding: 12px 16px;
+  background: #fff;
+  border: 1.5px solid var(--gray-200);
   border-radius: var(--radius);
   cursor: pointer;
   font-size: .875rem;
-  color: var(--gray-500);
-  text-align: center;
+  font-weight: 500;
+  color: var(--gray-700);
+  transition: all .15s;
+  box-shadow: var(--shadow);
 }
-.alt-toggle:hover { border-color: var(--blue); color: var(--blue); }
+.alt-toggle:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-light); }
+.cost-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 12px 16px;
+  background: #fff;
+  border: 1.5px solid var(--gray-200);
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-size: .875rem;
+  font-weight: 500;
+  color: var(--gray-700);
+  transition: all .15s;
+}
+.cost-toggle:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-light); }
+.cost-toggle::after {
+  content: '▸';
+  font-size: .75rem;
+  transition: transform .2s;
+  color: var(--gray-300);
+}
+.cost-toggle.open::after { transform: rotate(90deg); color: var(--blue); }
+.cost-content { display: none; margin-top: 12px; }
+.cost-content.open { display: block; }
+[data-theme="dark"] .cost-toggle { background: #212124; border-color: #3f3f46; color: #d4d4d8; }
+.alt-toggle::after {
+  content: '▸';
+  font-size: .75rem;
+  transition: transform .2s;
+  color: var(--gray-300);
+}
+.alt-toggle.open::after { transform: rotate(90deg); color: var(--blue); }
 .alt-content { display: none; margin-top: 12px; }
 .alt-content.open { display: block; }
 .alt-item {
@@ -348,14 +545,14 @@ h1, h2, .section-title {
   padding: 10px 14px;
   background: #fff;
   border-radius: var(--radius);
-  box-shadow: var(--shadow);
+  border: 1px solid var(--gray-100);
   margin-bottom: 8px;
   font-size: .875rem;
 }
 
 /* ========== Also Useful ========== */
 .also-useful { margin-top: 24px; }
-.also-useful h3 { font-size: .9375rem; margin-bottom: 10px; color: var(--gray-700); }
+.also-useful h3 { font-size: .8125rem; margin-bottom: 10px; color: var(--gray-500); font-weight: 500; }
 .also-scroll {
   display: flex;
   gap: 10px;
@@ -423,18 +620,31 @@ h1, h2, .section-title {
 .compare-table .highlight-row { background: var(--blue-light); }
 
 .compare-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   width: 100%;
-  padding: 10px;
-  background: var(--gray-50);
-  border: 1px dashed var(--gray-300);
+  padding: 12px 16px;
+  background: #fff;
+  border: 1.5px solid var(--gray-200);
   border-radius: var(--radius);
   cursor: pointer;
   font-size: .875rem;
-  color: var(--gray-500);
-  text-align: center;
+  font-weight: 500;
+  color: var(--gray-700);
+  transition: all .15s;
   margin-top: 10px;
+  box-shadow: var(--shadow);
 }
-.compare-toggle:hover { border-color: var(--blue); color: var(--blue); }
+.compare-toggle:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-light); }
+.compare-toggle::after {
+  content: '▸';
+  font-size: .75rem;
+  transition: transform .2s;
+  color: var(--gray-300);
+}
+.compare-toggle.open::after { transform: rotate(90deg); color: var(--blue); }
 .compare-content { display: none; margin-top: 12px; overflow-x: auto; }
 .compare-content.open { display: block; }
 
@@ -455,18 +665,200 @@ h1, h2, .section-title {
   border-top: 2px solid var(--gray-200);
 }
 
+/* ========== DIY Builder ========== */
+.diy-header { margin-bottom: 20px; }
+.diy-header h2 { font-size: 1.5rem; }
+.diy-header p { color: var(--gray-500); font-size: .875rem; margin-top: 4px; }
+
+.diy-steps { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
+
+.diy-step-card {
+  background: #fff;
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--gray-200);
+  position: relative;
+}
+.diy-step-row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.diy-step-name-input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius);
+  font-size: .9375rem;
+  outline: none;
+  transition: border-color .15s;
+  background: var(--gray-50);
+}
+.diy-step-name-input:focus { border-color: var(--blue); background: #fff; }
+.diy-step-platform-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border: 1px dashed var(--gray-300);
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-size: .875rem;
+  color: var(--gray-500);
+  transition: all .15s;
+  background: #fff;
+}
+.diy-step-platform-btn:hover { border-color: var(--blue); color: var(--blue); }
+.diy-step-platform-btn.filled {
+  border-style: solid;
+  border-color: var(--gray-200);
+  color: var(--gray-900);
+}
+.diy-step-platform-btn .plat-name { font-weight: 500; }
+.diy-step-platform-btn .plat-badge { margin-left: 8px; }
+
+.diy-step-remove {
+  position: absolute;
+  top: 8px; right: 10px;
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--gray-300);
+  cursor: pointer;
+  font-size: 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all .15s;
+  line-height: 1;
+}
+.diy-step-remove:hover { color: var(--orange); background: var(--orange-light); }
+.diy-step-num {
+  position: absolute;
+  top: 8px; left: 10px;
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: var(--gray-100);
+  color: var(--gray-500);
+  font-size: .8125rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+[data-theme="dark"] .diy-step-num { background: #27272a; color: var(--gray-500); }
+
+/* Platform picker panel (inline, inside step card) */
+.plat-pick-panel {
+  margin-top: 10px;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius);
+  max-height: 320px;
+  overflow-y: auto;
+  display: none;
+}
+.plat-pick-panel.open { display: block; }
+.plat-pick-search {
+  position: sticky;
+  top: 0;
+  background: #fff;
+  padding: 10px;
+  border-bottom: 1px solid var(--gray-200);
+  z-index: 2;
+}
+.plat-pick-search input {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius);
+  font-size: .8125rem;
+  outline: none;
+}
+.plat-pick-search input:focus { border-color: var(--blue); }
+.plat-pick-group-label {
+  padding: 8px 12px 4px;
+  font-size: .6875rem;
+  font-weight: 600;
+  color: var(--gray-500);
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  background: var(--gray-50);
+  position: sticky;
+  top: 48px;
+  z-index: 1;
+}
+.plat-pick-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  cursor: pointer;
+  font-size: .875rem;
+  transition: background .1s;
+}
+.plat-pick-item:hover { background: var(--blue-light); }
+.plat-pick-item.selected { background: var(--blue-light); color: var(--blue); font-weight: 500; }
+
+.diy-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  background: var(--gray-50);
+  border-radius: var(--radius);
+  margin-top: 20px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.diy-summary .summary-cost {
+  font-size: .875rem;
+  color: var(--gray-700);
+}
+.diy-summary .summary-cost strong { color: var(--blue); }
+
+/* Dark mode overrides for DIY */
+[data-theme="dark"] .diy-step-card { background: #242427; border-color: #3f3f46; box-shadow: 0 1px 3px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.03); }
+[data-theme="dark"] .diy-step-name-input { background: #27272a; border-color: #3f3f46; color: #e4e4e7; }
+[data-theme="dark"] .diy-step-name-input:focus { background: #1c1c1f; }
+[data-theme="dark"] .diy-step-platform-btn { background: #212124; }
+[data-theme="dark"] .diy-step-platform-btn.filled { border-color: #3f3f46; color: #e4e4e7; }
+[data-theme="dark"] .plat-pick-panel { border-color: #3f3f46; }
+[data-theme="dark"] .plat-pick-search { background: #212124; border-color: #3f3f46; }
+[data-theme="dark"] .plat-pick-search input { background: #27272a; border-color: #3f3f46; color: #e4e4e7; }
+[data-theme="dark"] .plat-pick-group-label { background: #27272a; }
+[data-theme="dark"] .plat-pick-item:hover { background: #2a2d33; }
+[data-theme="dark"] .plat-pick-item.selected { background: #1e2d3d; }
+[data-theme="dark"] .diy-summary { background: #27272a; }
+[data-theme="dark"] .diy-step-remove { color: #71717a; }
+
 /* ========== Empty / No Results ========== */
 .empty-state {
   text-align: center;
-  padding: 48px 16px;
+  padding: 72px 16px 48px;
   color: var(--gray-500);
 }
-.empty-state .empty-icon { font-size: 3rem; margin-bottom: 12px; }
-.empty-state p { margin-bottom: 16px; }
+.empty-illustration {
+  position: relative;
+  width: 88px; height: 88px;
+  margin: 0 auto 24px;
+  background: var(--gray-100);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.5rem;
+}
+[data-theme="dark"] .empty-illustration { background: #27272a; }
+.empty-state h3 { color: var(--gray-700); margin-bottom: 8px; font-size: 1rem; }
+.empty-state p { margin-bottom: 16px; max-width: 320px; margin-left: auto; margin-right: auto; }
 
 /* ========== Utility ========== */
 .hidden { display: none !important; }
-.section-title { font-size: 1.0625rem; font-weight: 600; margin-bottom: 12px; letter-spacing: 0.04em; color: var(--gray-700); }
+.section-title { font-size: 1.125rem; font-weight: 600; margin-bottom: 12px; letter-spacing: 0.04em; color: var(--gray-700); }
+.list-header { font-size: 1rem; font-weight: 500; margin-bottom: 12px; color: var(--gray-700); }
 
 /* ========== Scenario List (for partial match) ========== */
 .scenario-list { display: flex; flex-direction: column; gap: 8px; }
@@ -480,7 +872,7 @@ h1, h2, .section-title {
   box-shadow: var(--shadow);
   cursor: pointer;
 }
-.scenario-item:hover { box-shadow: var(--shadow-md); }
+.scenario-item:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
 .scenario-item .scenario-name { font-weight: 500; }
 .scenario-item .scenario-tags { font-size: .75rem; color: var(--gray-500); }
 
@@ -493,6 +885,7 @@ h1, h2, .section-title {
   .app-container { padding: 12px; }
   .app-header { padding: 16px 0 12px; }
   .app-header h1 { font-size: 1.625rem; }
+  .quick-tags { gap: 10px; }
 }
 
 /* ========== Theme Toggle ========== */
@@ -519,7 +912,7 @@ h1, h2, .section-title {
   --gray-100: #27272a;
   --gray-200: #3f3f46;
   --gray-300: #52525b;
-  --gray-500: #a1a1aa;
+  --gray-500: #b8b8c0;
   --gray-700: #d4d4d8;
   --gray-900: #e4e4e7;
   --blue: #6b9fd4;
@@ -530,32 +923,50 @@ h1, h2, .section-title {
   --orange-light: #431407;
   --shadow: 0 1px 3px rgba(0,0,0,.4);
   --shadow-md: 0 4px 6px rgba(0,0,0,.5);
+  --highlight-bg: #713f12;
+  --highlight-fg: #fde68a;
 }
 [data-theme="dark"] body { background: #1a1a1c; }
 [data-theme="dark"] .card,
 [data-theme="dark"] .search-box input,
-[data-theme="dark"] .alt-item,
+[data-theme="dark"] .alt-item { background: #242427; border-color: #3f3f46; }
 [data-theme="dark"] .also-card,
 [data-theme="dark"] .scenario-item,
 [data-theme="dark"] .compare-table,
-[data-theme="dark"] .workflow-card { background: #212124; }
+[data-theme="dark"] .workflow-card { background: #242427; box-shadow: 0 1px 3px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.03); }
 [data-theme="dark"] .compare-table th { background: #27272a; }
 [data-theme="dark"] .compare-toggle,
-[data-theme="dark"] .alt-toggle { background: #27272a; }
+[data-theme="dark"] .alt-toggle { background: #212124; border-color: #3f3f46; color: #d4d4d8; }
 [data-theme="dark"] .theme-toggle { background: #212124; border-color: #3f3f46; }
 [data-theme="dark"] .search-box input { color: #e4e4e7; }
 [data-theme="dark"] .search-box input::placeholder { color: #71717a; }
-[data-theme="dark"] .search-suggestions { background: #212124; border-color: #3f3f46; }
+[data-theme="dark"] .search-suggestions { background: #242427; border-color: #3f3f46; box-shadow: 0 4px 12px rgba(0,0,0,.5); }
 [data-theme="dark"] .suggestion-item:hover,
 [data-theme="dark"] .suggestion-item.active { background: #2a2d33; }
 [data-theme="dark"] .quick-tag { background: #212124; border-color: #3f3f46; }
 [data-theme="dark"] mark { color: #1a1a1c; }
 [data-theme="dark"] .result-section { border-top-color: var(--gray-200); }
+[data-theme="dark"] .toast { background: #1f1f23; }
+
+/* ========== Scrollbar (dark mode) ========== */
+[data-theme="dark"] .also-scroll,
+[data-theme="dark"] .plat-pick-panel { scrollbar-color: var(--gray-300) transparent; }
+[data-theme="dark"] .also-scroll::-webkit-scrollbar,
+[data-theme="dark"] .plat-pick-panel::-webkit-scrollbar { height: 6px; width: 6px; }
+[data-theme="dark"] .also-scroll::-webkit-scrollbar-thumb,
+[data-theme="dark"] .plat-pick-panel::-webkit-scrollbar-thumb { background: var(--gray-300); border-radius: 4px; }
+[data-theme="dark"] .also-scroll::-webkit-scrollbar-track,
+[data-theme="dark"] .plat-pick-panel::-webkit-scrollbar-track { background: transparent; }
 
 /* ========== View Transitions ========== */
 #app { animation: fadeIn .25s ease; }
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+#app.back { animation: fadeBack .25s ease; }
+@keyframes fadeBack {
+  from { opacity: 0; transform: translateY(-6px); }
   to { opacity: 1; transform: translateY(0); }
 }
 </style>
@@ -1032,10 +1443,6 @@ const PLATFORMS = [
     free:"日5小时", strengths:["热词优化","角色分离","API调用"],
     tags:["转写","API","开发者"], cost:"free", access:"direct",
     url:"https://console.cloud.tencent.com/asr" },
-  { id:"qianbi-ai-writer", name:"千笔AI", vendor:"千笔", category:"AI写作",
-    free:"免费大纲", strengths:["10-30分钟出论文初稿","图表/公式/代码","40篇真实参考文献"],
-    tags:["写作","论文","学术"], cost:"cheap", access:"direct",
-    url:"https://www.qianbi.ai" },
   { id:"shangtang-riyue", name:"商量 日日新", vendor:"商汤科技", category:"通用对话",
     free:"新注册3月内1000万tokens", strengths:["多模态","视觉问答","中文理解"],
     tags:["对话","视觉","多模态"], cost:"free", access:"direct",
@@ -1045,9 +1452,9 @@ const PLATFORMS = [
 const SCENARIOS = [
   // === 编程类 ===
   {
-    id:"slam-paper", scenario:"SLAM算法复现",
-    description:"复现一篇机器人/SLAM论文的算法，需要理解理论、搜代码、调试、写脚本",
-    tags:["编程","算法","机器人","论文","C++","Python"],
+    id:"algo-repro", scenario:"算法复现",
+    description:"复现一篇学术论文的算法，需要理解理论、搜索开源实现、调试代码、写实验脚本",
+    tags:["编程","算法","论文","C++","Python"],
     workflow:[
       { step:"理解算法理论", toolId:"deepseek-web", reason:"免费·1M上下文读论文·推理顶尖" },
       { step:"搜索论文/开源实现", toolId:"metaso", reason:"免费·中文搜索最强·引用来源" },
@@ -1058,9 +1465,9 @@ const SCENARIOS = [
     alternatives:{ "claude-code":["tongyi-lingma","codebuddy","cline"] }
   },
   {
-    id:"wechat-miniprogram", scenario:"微信小程序开发",
-    description:"从零开发一个微信小程序，涉及前端/后端/云开发/调试",
-    tags:["编程","小程序","微信","前端","后端"],
+    id:"miniprogram-dev", scenario:"小程序开发",
+    description:"从零开发一个小程序，涉及前端/后端/云开发/调试",
+    tags:["编程","小程序","前端","后端"],
     workflow:[
       { step:"需求分析与UI设计", toolId:"trae", reason:"免费·Builder模式自动拆解需求·多模态" },
       { step:"编写小程序前端代码", toolId:"codebuddy", reason:"永久免费·微信生态100%覆盖·20+文件工程级" },
@@ -1135,9 +1542,9 @@ const SCENARIOS = [
     alternatives:{}
   },
   {
-    id:"frontend-design-to-code", scenario:"设计稿转前端页面",
-    description:"将Figma/PSD设计稿转为高质量前端代码",
-    tags:["编程","前端","设计稿","Figma","HTML","CSS"],
+    id:"design-to-code", scenario:"设计稿转代码",
+    description:"将设计稿（Figma/PSD/截图）转为高质量代码",
+    tags:["编程","前端","设计稿","转换","HTML","CSS"],
     workflow:[
       { step:"设计稿→代码初步转换", toolId:"comate", reason:"试用·Figma设计稿→代码·中文提示词精度92%" },
       { step:"前端页面精细化调整", toolId:"trae", reason:"免费·AI原生IDE·多模态·前端快速开发" },
@@ -1213,9 +1620,9 @@ const SCENARIOS = [
 
   // === 设计/创意类 ===
   {
-    id:"poster-design", scenario:"中文海报/封面设计",
-    description:"设计中文营销海报、公众号封面、活动banner",
-    tags:["设计","海报","封面","中文","营销"],
+    id:"poster-design", scenario:"海报/封面设计",
+    description:"设计营销海报、公众号封面、活动banner等",
+    tags:["设计","海报","封面","营销"],
     workflow:[
       { step:"AI生成海报", toolId:"jimeng", reason:"日送66积分·中文文字生成最好·Seedream3.0" },
       { step:"免费补充生成", toolId:"doubao-draw", reason:"无限免费·入门友好·多模态" },
@@ -1312,9 +1719,9 @@ const SCENARIOS = [
 
   // === 工作流/自动化类 ===
   {
-    id:"build-ai-bot", scenario:"搭建AI客服/问答Bot",
-    description:"搭建一个面向用户的AI客服或FAQ问答机器人",
-    tags:["Bot","客服","自动化","工作流"],
+    id:"build-ai-bot", scenario:"搭建AI问答Bot",
+    description:"搭建一个面向用户的AI问答机器人（客服/FAQ/助手等场景）",
+    tags:["Bot","问答","自动化","工作流"],
     workflow:[
       { step:"Bot逻辑设计", toolId:"deepseek-web", reason:"免费·推理好·设计对话流程" },
       { step:"Bot搭建与发布", toolId:"coze", reason:"日3000次请求·插件丰富·多渠道发布" },
@@ -1433,8 +1840,8 @@ const SCENARIOS = [
   },
 
   {
-    id:"medical-ai", scenario:"医疗AI辅助诊断",
-    description:"利用AI辅助医学文献检索、影像分析、诊断建议、患者沟通",
+    id:"medical-ai", scenario:"医疗AI辅助",
+    description:"利用AI辅助医学文献检索、影像分析、诊断建议、患者沟通等",
     tags:["医疗","文献","影像","诊断"],
     workflow:[
       { step:"医学文献检索与分析", toolId:"metaso", reason:"免费·中文搜索最强·结构化答案" },
@@ -1593,62 +2000,96 @@ const QUESTIONNAIRE = [
   {
     id:"task", title:"你要做什么？",
     options:[
-      { id:"code",       label:"写代码 / 调试 / 复现算法", icon:"💻" },
-      { id:"document",   label:"写报告 / 做PPT / 写文档",  icon:"📊" },
-      { id:"design",     label:"做设计 / 画图 / 生成视频", icon:"🎨" },
-      { id:"research",   label:"搜索研究 / 学新知识",      icon:"🔍" },
-      { id:"automation", label:"搭工作流 / 自动化 / Bot",  icon:"🤖" },
+      { id:"code",       label:"写代码 / 调试 / 复现算法", icon:"{ }" },
+      { id:"document",   label:"写报告 / 做PPT / 写文档",  icon:"¶" },
+      { id:"design",     label:"做设计 / 画图 / 生成视频", icon:"◈" },
+      { id:"research",   label:"搜索研究 / 学新知识",      icon:"◎" },
+      { id:"automation", label:"搭工作流 / 自动化 / Bot",  icon:"⚙" },
     ]
   },
   {
     id:"budget", title:"能接受付费吗？",
     options:[
-      { id:"zero",   label:"只用免费工具",              icon:"🆓" },
-      { id:"low",    label:"偶尔花小钱 (¥0-50/月)",     icon:"💰" },
-      { id:"medium", label:"性价比优先 (¥50-200/月)",   icon:"⚖️" },
-      { id:"high",   label:"质量优先，不差钱",          icon:"🎯" },
+      { id:"zero",   label:"只用免费工具",              icon:"0" },
+      { id:"low",    label:"偶尔花小钱 (¥0-50/月)",     icon:"¥" },
+      { id:"medium", label:"性价比优先 (¥50-200/月)",   icon:"★" },
+      { id:"high",   label:"质量优先，不差钱",          icon:"◆" },
     ]
   },
   {
     id:"quality", title:"对质量的要求？",
     skipIf: (answers) => ['automation','research'].includes(answers.task),
     options:[
-      { id:"basic", label:"够用就行，快最重要",        icon:"👍" },
-      { id:"good",  label:"中等偏上，别太差就行",      icon:"✅" },
-      { id:"best",  label:"要到最好，经得起检验",      icon:"🏆" },
+      { id:"basic", label:"够用就行，快最重要",        icon:"—" },
+      { id:"good",  label:"中等偏上，别太差就行",      icon:"◉" },
+      { id:"best",  label:"要到最好，经得起检验",      icon:"★" },
     ]
   }
 ];
 
 // ========== QUESTIONNAIRE RULES ENGINE ==========
+// 规则匹配：按顺序首次命中即返回。quality-specific 规则在前，agnostic 规则兜底 basic。
 const QUESTION_RULES = [
-  // code + zero/low budget → 全免费方案
-  { cond:{ task:"code", budget:"zero" },       scenarios:["cli-tool-dev","daily-dev-free","open-source-study-free"] },
-  { cond:{ task:"code", budget:"low" },         scenarios:["daily-dev","cli-tool-dev","frontend-design-to-code"] },
-  // code + medium + good/best → Claude Code混搭
-  { cond:{ task:"code", budget:"medium", quality:"good" }, scenarios:["daily-dev","open-source-study","slam-paper"] },
-  { cond:{ task:"code", budget:"medium", quality:"best" }, scenarios:["slam-paper","daily-dev","frontend-design-to-code"] },
-  // code + high → 全付费顶级方案
-  { cond:{ task:"code", budget:"high" },        scenarios:["slam-paper","daily-dev","wechat-miniprogram","startup-mvp"] },
+  // === CODE ===
+  // code + zero（全免费方案，quality 决定工具链的深度和覆盖面）
+  { cond:{ task:"code", budget:"zero", quality:"best" },  scenarios:["daily-dev-free","open-source-study-free","cli-tool-dev"] },
+  { cond:{ task:"code", budget:"zero", quality:"good" },  scenarios:["daily-dev-free","cli-tool-dev","open-source-study-free"] },
+  { cond:{ task:"code", budget:"zero" },                   scenarios:["cli-tool-dev","daily-dev-free","open-source-study-free"] },
+  // code + low（偶尔花钱，quality 决定是否引入付费工具）
+  { cond:{ task:"code", budget:"low", quality:"best" },    scenarios:["daily-dev","design-to-code","open-source-study"] },
+  { cond:{ task:"code", budget:"low", quality:"good" },    scenarios:["daily-dev","cli-tool-dev","design-to-code"] },
+  { cond:{ task:"code", budget:"low" },                    scenarios:["daily-dev","cli-tool-dev","design-to-code"] },
+  // code + medium（性价比优先，quality 决定是否上 Claude Code 级工具）
+  { cond:{ task:"code", budget:"medium", quality:"best" }, scenarios:["algo-repro","daily-dev","design-to-code"] },
+  { cond:{ task:"code", budget:"medium", quality:"good" }, scenarios:["daily-dev","open-source-study","algo-repro"] },
+  { cond:{ task:"code", budget:"medium" },                 scenarios:["daily-dev","cli-tool-dev","algo-repro"] },
+  // code + high（不差钱，quality 决定是实用导向还是极致追求）
+  { cond:{ task:"code", budget:"high", quality:"best" },   scenarios:["algo-repro","startup-mvp","miniprogram-dev"] },
+  { cond:{ task:"code", budget:"high", quality:"good" },   scenarios:["algo-repro","daily-dev","miniprogram-dev"] },
+  { cond:{ task:"code", budget:"high" },                   scenarios:["algo-repro","daily-dev","miniprogram-dev","startup-mvp"] },
 
-  // document + zero → 免费方案
-  { cond:{ task:"document", budget:"zero" },    scenarios:["report-ppt","rapid-ppt","long-doc-analysis"] },
-  { cond:{ task:"document", budget:"low" },     scenarios:["paper-writing","report-ppt","rapid-ppt"] },
-  { cond:{ task:"document", budget:"medium" },  scenarios:["paper-writing","report-ppt","knowledge-base"] },
-  { cond:{ task:"document", budget:"high" },    scenarios:["paper-writing","report-ppt","knowledge-base","student-comprehensive"] },
+  // === DOCUMENT ===
+  // document + zero（免费方案，quality 从快速出稿→深度分析）
+  { cond:{ task:"document", budget:"zero", quality:"best" },   scenarios:["long-doc-analysis","report-ppt","daily-writing"] },
+  { cond:{ task:"document", budget:"zero", quality:"good" },   scenarios:["report-ppt","rapid-ppt","long-doc-analysis"] },
+  { cond:{ task:"document", budget:"zero" },                   scenarios:["report-ppt","rapid-ppt","long-doc-analysis"] },
+  // document + low（偶尔花钱，quality 决定是否引入笔灵/千笔等付费写作工具）
+  { cond:{ task:"document", budget:"low", quality:"best" },    scenarios:["paper-writing","long-doc-analysis","knowledge-base"] },
+  { cond:{ task:"document", budget:"low", quality:"good" },    scenarios:["paper-writing","report-ppt","rapid-ppt"] },
+  { cond:{ task:"document", budget:"low" },                    scenarios:["paper-writing","report-ppt","rapid-ppt"] },
+  // document + medium（性价比优先）
+  { cond:{ task:"document", budget:"medium", quality:"best" }, scenarios:["paper-writing","knowledge-base","long-doc-analysis"] },
+  { cond:{ task:"document", budget:"medium", quality:"good" }, scenarios:["paper-writing","report-ppt","knowledge-base"] },
+  { cond:{ task:"document", budget:"medium" },                 scenarios:["paper-writing","report-ppt","knowledge-base"] },
+  // document + high（质量优先）
+  { cond:{ task:"document", budget:"high", quality:"best" },   scenarios:["paper-writing","student-comprehensive","knowledge-base"] },
+  { cond:{ task:"document", budget:"high", quality:"good" },   scenarios:["paper-writing","knowledge-base","student-comprehensive"] },
+  { cond:{ task:"document", budget:"high" },                   scenarios:["paper-writing","report-ppt","knowledge-base","student-comprehensive"] },
 
-  // design + zero → 免费方案
-  { cond:{ task:"design", budget:"zero" },      scenarios:["poster-design","guofeng-art","short-video"] },
-  { cond:{ task:"design", budget:"low" },       scenarios:["poster-design","short-video","anime-video"] },
-  { cond:{ task:"design", budget:"medium" },    scenarios:["professional-image","highquality-video","poster-design"] },
-  { cond:{ task:"design", budget:"high" },      scenarios:["professional-image","highquality-video","short-video"] },
+  // === DESIGN ===
+  // design + zero（免费方案，quality 从简单出图→视频级输出）
+  { cond:{ task:"design", budget:"zero", quality:"best" },     scenarios:["short-video","poster-design","highquality-video"] },
+  { cond:{ task:"design", budget:"zero", quality:"good" },     scenarios:["poster-design","short-video","guofeng-art"] },
+  { cond:{ task:"design", budget:"zero" },                     scenarios:["poster-design","guofeng-art","short-video"] },
+  // design + low（偶尔花钱）
+  { cond:{ task:"design", budget:"low", quality:"best" },      scenarios:["short-video","highquality-video","anime-video"] },
+  { cond:{ task:"design", budget:"low", quality:"good" },      scenarios:["poster-design","short-video","anime-video"] },
+  { cond:{ task:"design", budget:"low" },                      scenarios:["poster-design","short-video","anime-video"] },
+  // design + medium（性价比优先）
+  { cond:{ task:"design", budget:"medium", quality:"best" },   scenarios:["professional-image","highquality-video","short-video"] },
+  { cond:{ task:"design", budget:"medium", quality:"good" },   scenarios:["professional-image","highquality-video","poster-design"] },
+  { cond:{ task:"design", budget:"medium" },                   scenarios:["professional-image","highquality-video","poster-design"] },
+  // design + high（不差钱）
+  { cond:{ task:"design", budget:"high", quality:"best" },     scenarios:["professional-image","highquality-video","short-video"] },
+  { cond:{ task:"design", budget:"high", quality:"good" },     scenarios:["professional-image","highquality-video","poster-design"] },
+  { cond:{ task:"design", budget:"high" },                     scenarios:["professional-image","highquality-video","short-video"] },
 
-  // research → 跨预算
+  // === RESEARCH（quality 问题已 skip，无需 quality 条件） ===
   { cond:{ task:"research", budget:"zero" },    scenarios:["industry-research","english-research"] },
   { cond:{ task:"research", budget:"low" },     scenarios:["industry-research","english-research","paper-writing"] },
   { cond:{ task:"research" },                    scenarios:["industry-research","english-research","paper-writing"] },
 
-  // automation
+  // === AUTOMATION（quality 问题已 skip） ===
   { cond:{ task:"automation" },                  scenarios:["build-ai-bot","private-rag","meeting-minutes"] },
 
   // 默认兜底（无任何条件匹配时）
@@ -1728,13 +2169,52 @@ function searchEngine(keyword) {
 }
 
 // 生成"你可能也会用"的平台推荐（基于场景标签推荐补充平台）
-function getAlsoUseful(scenario) {
-  const existingIds = new Set(scenario.workflow.map(w => w.toolId));
+function getAlsoUseful(scenario, excludeIds) {
+  const existingIds = new Set(excludeIds || scenario.workflow.map(w => w.toolId));
   const related = PLATFORMS.filter(p =>
     !existingIds.has(p.id) &&
     p.tags.some(t => scenario.tags.includes(t))
   );
   return related.slice(0, 8);
+}
+
+// ========== SCENARIO TRACKING & RECOMMENDATIONS ==========
+function trackScenarioView(scenarioId) {
+  try {
+    let history = JSON.parse(safeStorage('get', 'scenarioHistory') || '[]');
+    history = history.filter(h => h.id !== scenarioId);
+    history.unshift({ id: scenarioId, time: Date.now() });
+    if (history.length > 8) history = history.slice(0, 8);
+    safeStorage('set', 'scenarioHistory', JSON.stringify(history));
+  } catch (e) { /* ignore */ }
+}
+
+function getScenarioHistory() {
+  try {
+    const raw = JSON.parse(safeStorage('get', 'scenarioHistory') || '[]');
+    return raw.map(h => SCENARIOS.find(s => s.id === h.id)).filter(Boolean);
+  } catch (e) { return []; }
+}
+
+function getRelatedScenarios(scenarioId, count) {
+  const current = SCENARIOS.find(s => s.id === scenarioId);
+  if (!current) return [];
+
+  // 协同推荐权重：用户浏览历史中的共现模式
+  const coViewBoost = getCollaborativeBoost(scenarioId);
+
+  return SCENARIOS
+    .filter(s => s.id !== scenarioId)
+    .map(s => ({
+      scenario: s,
+      // 标签匹配（权重2）+ 协同共现加成
+      score: s.tags.filter(t => current.tags.includes(t)).length * 2
+           + (coViewBoost[s.id] || 0)
+    }))
+    .sort((a, b) => b.score - a.score)
+    .filter(x => x.score > 0)
+    .slice(0, count || 4)
+    .map(x => x.scenario);
 }
 
 function getSimilarPlatforms(tool, count) {
@@ -1748,6 +2228,144 @@ function getSimilarPlatforms(tool, count) {
     .sort((a, b) => b.score - a.score)
     .slice(0, count)
     .map(x => x.platform);
+}
+
+// ========== CO-VIEW COLLABORATIVE TRACKING ==========
+// 记录30分钟会话窗口内的场景共现（"看过X的人也看了Y"的数据基础）
+function trackCoView(scenarioId) {
+  try {
+    const history = getScenarioHistory();
+    const now = Date.now();
+    const SESSION_WINDOW = 30 * 60 * 1000; // 30分钟
+
+    const recentIds = history
+      .filter(h => h.id !== scenarioId && (now - h.time) < SESSION_WINDOW)
+      .map(h => h.id);
+
+    if (recentIds.length === 0) return;
+
+    let coViewMatrix = {};
+    try {
+      coViewMatrix = JSON.parse(safeStorage('get', 'coViewMatrix') || '{}');
+    } catch(e) {}
+
+    for (const rid of recentIds) {
+      const key = [scenarioId, rid].sort().join('||');
+      coViewMatrix[key] = (coViewMatrix[key] || 0) + 1;
+    }
+
+    // 裁剪：保留计数最高的 150 条
+    const entries = Object.entries(coViewMatrix).sort((a, b) => b[1] - a[1]);
+    if (entries.length > 150) {
+      coViewMatrix = Object.fromEntries(entries.slice(0, 150));
+    }
+
+    safeStorage('set', 'coViewMatrix', JSON.stringify(coViewMatrix));
+  } catch(e) { /* ignore */ }
+}
+
+// 查询某场景的协同推荐权重 { scenarioId: boostScore }
+function getCollaborativeBoost(scenarioId) {
+  try {
+    const coViewMatrix = JSON.parse(safeStorage('get', 'coViewMatrix') || '{}');
+    const boost = {};
+    for (const [key, count] of Object.entries(coViewMatrix)) {
+      const ids = key.split('||');
+      if (ids[0] === scenarioId) {
+        boost[ids[1]] = (boost[ids[1]] || 0) + count;
+      } else if (ids[1] === scenarioId) {
+        boost[ids[0]] = (boost[ids[0]] || 0) + count;
+      }
+    }
+    return boost;
+  } catch(e) { return {}; }
+}
+
+// 为指定工具找免费替代品（按优先级：alternatives → 同类免费 → 兜底）
+function findFreeAlt(toolId, scenario) {
+  const tool = PLATFORMS.find(p => p.id === toolId);
+  if (!tool) return toolId;
+  // 本身免费就不换
+  if (tool.cost === 'free') return toolId;
+
+  // ① 场景内置 alternatives 中找免费
+  const altIds = (scenario.alternatives || {})[toolId] || [];
+  for (const aid of altIds) {
+    const alt = PLATFORMS.find(p => p.id === aid);
+    if (alt && alt.cost === 'free') return aid;
+  }
+
+  // ② 同类目+标签重叠的免费平台
+  const sameCatFree = PLATFORMS.find(p =>
+    p.cost === 'free' &&
+    p.category === tool.category &&
+    p.tags.some(t => tool.tags.includes(t))
+  );
+  if (sameCatFree) return sameCatFree.id;
+
+  // ③ 兜底：返回原名（无免费替代）
+  return toolId;
+}
+
+// 按成本偏好解析工作流
+function resolveWorkflow(scenario, mode) {
+  if (mode !== 'free') return scenario.workflow;
+  let hasSwap = false;
+  const resolved = scenario.workflow.map(w => {
+    const freeId = findFreeAlt(w.toolId, scenario);
+    if (freeId !== w.toolId) {
+      hasSwap = true;
+      const freeTool = PLATFORMS.find(p => p.id === freeId);
+      return {
+        ...w,
+        toolId: freeId,
+        reason: w.reason + (freeTool ? ' [免替]' : '')
+      };
+    }
+    return w;
+  });
+  // 标记是否实际做了替换
+  resolved._hasFreeSwap = hasSwap;
+  return resolved;
+}
+
+// 支持导出的 Bot 平台
+const EXPORT_PLATFORMS = [
+  { id: 'coze',    name: 'Coze（扣子）', label: '→ Coze',    hint: '粘贴到 Bot「人设与回复逻辑」' },
+  { id: 'dify',    name: 'Dify',         label: '→ Dify',    hint: '粘贴到应用「提示词」设置' },
+  { id: 'fastgpt', name: 'FastGPT',      label: '→ FastGPT', hint: '粘贴到「系统提示词」' },
+  { id: 'yuanqi',  name: '元器',         label: '→ 元器',    hint: '粘贴到智能体「人设」' },
+];
+
+// 将工作流转换为 Bot 平台系统提示词（Coze / Dify / FastGPT / 元器 通用）
+function generateBotPrompt(workflow, title, platformId) {
+  const plat = EXPORT_PLATFORMS.find(p => p.id === platformId) || EXPORT_PLATFORMS[0];
+  const lines = [
+    '# ' + (title || 'AI工作流'),
+    '',
+    '你是一个严格按照以下工作流运行的AI助手。请按步骤顺序执行，每步完成后向用户确认结果再进入下一步。',
+    '',
+    '## 工作流步骤',
+    ''
+  ];
+  workflow.forEach((w, i) => {
+    const tool = PLATFORMS.find(p => p.id === w.toolId);
+    lines.push('### 步骤' + (i+1) + '：' + (w.step || w.name || '步骤'+(i+1)));
+    if (tool) {
+      lines.push('- **使用平台**：' + tool.name + '（' + (tool.url || '') + '）');
+      lines.push('- **推荐理由**：' + (w.reason || tool.strengths.slice(0,3).join(' · ')));
+    }
+    lines.push('');
+  });
+  lines.push('## 执行规则');
+  lines.push('');
+  lines.push('1. **严格顺序**：必须按步骤1→' + workflow.length + '的顺序执行，不可跳过或打乱');
+  lines.push('2. **逐步确认**：每个步骤完成后，向用户展示结果并确认，再进入下一步');
+  lines.push('3. **遇到问题**：如果某步骤遇到困难，主动询问用户是否需要调整方案');
+  lines.push('4. **上下文传递**：将前一步的输出作为下一步的输入');
+  lines.push('');
+  lines.push('> 此工作流由 AI 搭档推荐助手 生成 · 可粘贴到 ' + plat.name + ' 的' + plat.hint.replace('粘贴到 ', '') + '中使用');
+  return lines.join('\n');
 }
 
 function renderCompareTable(tools, highlightId) {
@@ -1783,8 +2401,9 @@ function renderCompareTable(tools, highlightId) {
   `;
 }
 
-function renderCostBreakdown(scenario) {
-  const items = scenario.workflow.map(w => {
+function renderCostBreakdown(scenario, resolvedWorkflow) {
+  const workflow = resolvedWorkflow || scenario.workflow;
+  const items = workflow.map(w => {
     const tool = PLATFORMS.find(p => p.id === w.toolId);
     return { step: w.step, tool, cost: tool ? tool.cost : 'free' };
   });
@@ -1821,8 +2440,13 @@ const toast = document.getElementById('toast');
 
 // ========== UI LAYER ==========
 let currentView = 'home';
+let homeClickOutsideHandler = null;
+let diyPickerPlatHandler = null;
+let resultsFineTuneHandler = null;
 let questionnaireStep = 0;
 let questionnaireAnswers = {};
+let themeUserSet = false;
+let workflowOverrides = {}; // { scenarioId: { stepIndex: toolId } } — 工作流微调记录
 
 // ========== BADGE HELPER ==========
 function getBadge(tool, compact) {
@@ -1839,10 +2463,23 @@ function getBorderColor(tool) {
 
 // ========== RENDER HOME ==========
 function renderHome() {
+  const wasOnAnotherView = currentView !== 'home';
   currentView = 'home';
   questionnaireStep = 0;
   questionnaireAnswers = {};
   history.replaceState(null, '', window.location.pathname);
+
+  // Clean up DIY handlers left over from previous view
+  if (diyPickerPlatHandler) {
+    app.removeEventListener('click', diyPickerPlatHandler);
+    diyPickerPlatHandler = null;
+  }
+
+  // Apply back transition if navigating from another view
+  if (wasOnAnotherView) {
+    app.classList.add('back');
+    setTimeout(() => app.classList.remove('back'), 260);
+  }
 
   const quickTagsHTML = [
     { label:"做报告PPT", kw:"PPT" },
@@ -1851,30 +2488,100 @@ function renderHome() {
     { label:"设计出图",  kw:"海报" },
     { label:"视频制作",  kw:"视频" },
     { label:"搜索研究",  kw:"调研" },
-  ].map(t => `<span class="quick-tag" data-kw="${t.kw}">${t.label}</span>`).join('');
+  ].map((t, i) => `<span class="quick-tag${i < 2 ? ' filled' : ''}" data-kw="${t.kw}">${t.label}</span>`).join('');
 
   app.innerHTML = `
-    <button class="theme-toggle" id="themeToggle" title="切换深色模式">🌙</button>
+    <button class="theme-toggle" id="themeToggle" title="切换深色模式" aria-label="切换深色模式">🌙</button>
     <div class="app-header">
       <h1>AI 搭档推荐助手</h1>
-      <p>112 个平台，找到你的 AI 最佳搭配</p>
+      <p>${PLATFORMS.length} 个平台 · ${SCENARIOS.length} 个场景 · ${new Set(PLATFORMS.map(p => p.category)).size} 大类别，找到你的 AI 最佳搭配</p>
     </div>
     <div class="search-box">
-      <input type="text" id="searchInput" placeholder="输入工作场景、平台名或关键词..." autocomplete="off">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="输入工作场景、平台名或关键词..." autocomplete="off" aria-label="搜索AI平台或工作场景">
       <div class="search-suggestions" id="searchSuggestions"></div>
     </div>
     <div class="quick-tags" id="quickTags">
       ${quickTagsHTML}
     </div>
-    <div class="divider">或者</div>
+    ${(() => {
+      const recentHistory = getScenarioHistory();
+      if (recentHistory.length === 0) return '<div class="divider">或者</div>';
+
+      // 协同推荐：基于浏览历史 + 共现模式 + 标签偏好生成"猜你喜欢"
+      const viewedIds = new Set(recentHistory.map(h => h.id));
+      const recScores = {}; // { scenarioId: score }
+
+      // 对最近3个场景，汇总协同共现权重
+      recentHistory.slice(0, 3).forEach(h => {
+        const boost = getCollaborativeBoost(h.id);
+        Object.entries(boost).forEach(([sid, score]) => {
+          if (!viewedIds.has(sid)) {
+            recScores[sid] = (recScores[sid] || 0) + score;
+          }
+        });
+      });
+
+      // 标签偏好加成：最近浏览场景的高频标签 → 未看过的同标签场景
+      const favTags = new Set();
+      recentHistory.slice(0, 5).forEach(h => {
+        const s = SCENARIOS.find(s => s.id === h.id);
+        if (s) s.tags.forEach(t => favTags.add(t));
+      });
+      SCENARIOS.filter(s => !viewedIds.has(s.id)).forEach(s => {
+        const tagOverlap = s.tags.filter(t => favTags.has(t)).length;
+        if (tagOverlap > 0) recScores[s.id] = (recScores[s.id] || 0) + tagOverlap * 1.5;
+      });
+
+      const collabRecs = Object.entries(recScores)
+        .map(([sid, score]) => ({ scenario: SCENARIOS.find(s => s.id === sid), score }))
+        .filter(x => x.scenario)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 4);
+
+      const collabHTML = collabRecs.length > 0 ? `
+    <div class="list-header" style="margin-bottom:8px">猜你喜欢</div>
+    <div class="scenario-list" id="collabScenarios" style="margin-bottom:16px">${collabRecs.map(r => `
+      <div class="scenario-item" data-id="${r.scenario.id}">
+        <div>
+          <div class="scenario-name">${r.scenario.scenario}</div>
+          <div class="scenario-tags">${r.scenario.tags.slice(0,3).join(' · ')}</div>
+        </div>
+        <span style="color:var(--gray-300)">→</span>
+      </div>
+    `).join('')}</div>` : '';
+
+      return `
+    <div class="list-header" style="margin-bottom:8px">最近看过</div>
+    <div class="scenario-list" id="recentScenarios" style="margin-bottom:20px">${recentHistory.map(s => `
+      <div class="scenario-item" data-id="${s.id}">
+        <div>
+          <div class="scenario-name">${s.scenario}</div>
+          <div class="scenario-tags">${s.tags.slice(0,3).join(' · ')}</div>
+        </div>
+        <span style="color:var(--gray-300)">→</span>
+      </div>
+    `).join('')}</div>
+    ${collabHTML}
+    <div class="divider">或者</div>`; })()}
     <div class="questionnaire-entry">
       <div class="card" id="startQuestionnaire">
-        <span style="font-size:1.25rem;font-weight:300;color:var(--gray-500);width:40px;height:40px;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--gray-200);border-radius:50%">?</span>
+        <span style="font-size:1.25rem;font-weight:500;color:var(--blue);width:40px;height:40px;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--blue);border-radius:50%">?</span>
         <div>
           <div style="font-weight:600">不知道选什么？</div>
           <div style="font-size:.8125rem;color:var(--gray-500)">3 步帮你精准匹配</div>
         </div>
       </div>
+      <div class="card" id="startDiy" style="margin-top:10px">
+        <span style="font-size:1.125rem;font-weight:500;color:var(--gray-500);width:40px;height:40px;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--gray-200);border-radius:50%">+</span>
+        <div>
+          <div style="font-weight:600">自己搭配</div>
+          <div style="font-size:.8125rem;color:var(--gray-500)">手动选择，自由组合工作流</div>
+        </div>
+      </div>
+    </div>
+    <div style="text-align:center;padding:36px 0 20px;font-size:.6875rem;color:var(--gray-300)">
+      AI 搭档推荐助手 · 数据持续更新
     </div>
   `;
 
@@ -1983,12 +2690,15 @@ function renderHome() {
     }
   });
 
-  // Click outside closes suggestions
-  document.addEventListener('click', e => {
+  // Click outside closes suggestions (remove old to prevent leak)
+  if (homeClickOutsideHandler) document.removeEventListener('click', homeClickOutsideHandler);
+  if (resultsFineTuneHandler) { app.removeEventListener('click', resultsFineTuneHandler); resultsFineTuneHandler = null; }
+  homeClickOutsideHandler = e => {
     if (!e.target.closest('.search-box')) {
       suggestionsEl.classList.remove('open');
     }
-  });
+  };
+  document.addEventListener('click', homeClickOutsideHandler);
 
   // Event: quick tags
   document.getElementById('quickTags').addEventListener('click', e => {
@@ -1996,10 +2706,47 @@ function renderHome() {
     if (tag) handleSearch(tag.dataset.kw);
   });
 
+  // Event: recent scenarios
+  const recentEl = document.getElementById('recentScenarios');
+  if (recentEl) {
+    recentEl.addEventListener('click', e => {
+      const item = e.target.closest('.scenario-item');
+      if (item) {
+        const scenario = SCENARIOS.find(s => s.id === item.dataset.id);
+        if (scenario) renderResults(scenario);
+      }
+    });
+  }
+
+  // Event: collaborative recommendations
+  const collabEl = document.getElementById('collabScenarios');
+  if (collabEl) {
+    collabEl.addEventListener('click', e => {
+      const item = e.target.closest('.scenario-item');
+      if (item) {
+        const scenario = SCENARIOS.find(s => s.id === item.dataset.id);
+        if (scenario) renderResults(scenario);
+      }
+    });
+  }
+
   // Event: questionnaire entry
   document.getElementById('startQuestionnaire').addEventListener('click', () => {
     renderQuestionnaire();
   });
+
+  // Event: DIY entry
+  document.getElementById('startDiy').addEventListener('click', () => {
+    renderDiyBuilder();
+  });
+
+  updateThemeIcon();
+
+  // Auto-focus search input after render
+  setTimeout(() => {
+    const input = document.getElementById('searchInput');
+    if (input) input.focus();
+  }, 0);
 }
 
 // ========== HANDLE SEARCH ==========
@@ -2021,6 +2768,8 @@ function handleSearch(keyword) {
 
 // ========== RENDER SCENARIO LIST ==========
 function renderScenarioList(scenarios, title) {
+  if (homeClickOutsideHandler) { document.removeEventListener('click', homeClickOutsideHandler); homeClickOutsideHandler = null; }
+  if (resultsFineTuneHandler) { app.removeEventListener('click', resultsFineTuneHandler); resultsFineTuneHandler = null; }
   currentView = 'scenario-list';
 
   const items = scenarios.map(s => `
@@ -2034,10 +2783,13 @@ function renderScenarioList(scenarios, title) {
   `).join('');
 
   app.innerHTML = `
-    <button class="theme-toggle" id="themeToggle" title="切换深色模式">🌙</button>
+    <button class="theme-toggle" id="themeToggle" title="切换深色模式" aria-label="切换深色模式">🌙</button>
     <button class="back-link" id="backHome">← 返回首页</button>
-    <div class="section-title">${title}（${scenarios.length} 个）</div>
+    <div class="list-header">${title}（${scenarios.length} 个）</div>
     <div class="scenario-list" id="scenarioList">${items}</div>
+    <div style="text-align:center;padding:36px 0 20px;font-size:.6875rem;color:var(--gray-300)">
+      AI 搭档推荐助手 · 数据持续更新
+    </div>
   `;
 
   document.getElementById('backHome').addEventListener('click', renderHome);
@@ -2053,6 +2805,8 @@ function renderScenarioList(scenarios, title) {
 
 // ========== RENDER PLATFORM LIST ==========
 function renderPlatformList(platforms) {
+  if (homeClickOutsideHandler) { document.removeEventListener('click', homeClickOutsideHandler); homeClickOutsideHandler = null; }
+  if (resultsFineTuneHandler) { app.removeEventListener('click', resultsFineTuneHandler); resultsFineTuneHandler = null; }
   currentView = 'platform-list';
 
   const items = platforms.map(p => {
@@ -2071,12 +2825,15 @@ function renderPlatformList(platforms) {
   }).join('');
 
   app.innerHTML = `
-    <button class="theme-toggle" id="themeToggle" title="切换深色模式">🌙</button>
+    <button class="theme-toggle" id="themeToggle" title="切换深色模式" aria-label="切换深色模式">🌙</button>
     <button class="back-link" id="backHome">← 返回首页</button>
-    <div class="section-title">找到 ${platforms.length} 个相关平台</div>
+    <div class="list-header">找到 ${platforms.length} 个相关平台</div>
     ${items}
     <div style="text-align:center;margin-top:20px;color:var(--gray-500);font-size:.875rem">
       没找到想要的？<a id="tryQuestionnaire" style="color:var(--blue);cursor:pointer">试试问卷模式 →</a>
+    </div>
+    <div style="text-align:center;padding:36px 0 20px;font-size:.6875rem;color:var(--gray-300)">
+      AI 搭档推荐助手 · 数据持续更新
     </div>
   `;
 
@@ -2087,18 +2844,20 @@ function renderPlatformList(platforms) {
 
 // ========== RENDER NO MATCH ==========
 function renderNoMatch(keyword) {
+  if (homeClickOutsideHandler) { document.removeEventListener('click', homeClickOutsideHandler); homeClickOutsideHandler = null; }
+  if (resultsFineTuneHandler) { app.removeEventListener('click', resultsFineTuneHandler); resultsFineTuneHandler = null; }
   currentView = 'no-match';
   app.innerHTML = `
-    <button class="theme-toggle" id="themeToggle" title="切换深色模式">🌙</button>
+    <button class="theme-toggle" id="themeToggle" title="切换深色模式" aria-label="切换深色模式">🌙</button>
     <button class="back-link" id="backHome">← 返回首页</button>
     <div class="empty-state">
-      <div class="empty-icon">🔍</div>
-      <p>没有找到与"${escapeHtml(keyword)}"相关的结果</p>
-      <p style="font-size:.875rem">试试换个关键词，或使用问卷精准匹配</p>
+      <div class="empty-illustration">🔍</div>
+      <h3>没有找到"${escapeHtml(keyword)}"</h3>
+      <p>换个关键词试试，或者让 AI 帮你精准匹配最合适的工具组合</p>
       <button class="btn btn-primary" id="gotoQuestionnaire">3 步精准匹配</button>
     </div>
-    <div class="section-title" style="margin-top:20px">你可能感兴趣的场景：</div>
-    <div class="scenario-list" id="fallbackScenarios">
+    <div style="text-align:center;margin-top:8px"><span style="font-size:.75rem;color:var(--gray-500)">没找到精确匹配？这几个人气场景或许适合你 👇</span></div>
+    <div class="scenario-list" id="fallbackScenarios" style="margin-top:12px">
       ${SCENARIOS.slice(0, 5).map(s => `
         <div class="scenario-item" data-id="${s.id}">
           <div>
@@ -2108,6 +2867,9 @@ function renderNoMatch(keyword) {
           <span style="color:var(--gray-300)">→</span>
         </div>
       `).join('')}
+    </div>
+    <div style="text-align:center;padding:36px 0 20px;font-size:.6875rem;color:var(--gray-300)">
+      AI 搭档推荐助手 · 数据持续更新
     </div>
   `;
 
@@ -2133,11 +2895,13 @@ function highlightMatch(text, keyword) {
   const escaped = escapeHtml(text);
   if (!keyword) return escaped;
   const regex = new RegExp(`(${keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
-  return escaped.replace(regex, '<mark style="background:#fef08a;border-radius:2px;padding:0 1px">$1</mark>');
+  return escaped.replace(regex, '<mark style="background:var(--highlight-bg,#fef08a);border-radius:2px;padding:0 1px;color:var(--highlight-fg,inherit)">$1</mark>');
 }
 
 // ========== RENDER QUESTIONNAIRE ==========
 function renderQuestionnaire() {
+  if (homeClickOutsideHandler) { document.removeEventListener('click', homeClickOutsideHandler); homeClickOutsideHandler = null; }
+  if (resultsFineTuneHandler) { app.removeEventListener('click', resultsFineTuneHandler); resultsFineTuneHandler = null; }
   currentView = 'questionnaire';
   questionnaireStep = 0;
   questionnaireAnswers = {};
@@ -2145,6 +2909,9 @@ function renderQuestionnaire() {
 }
 
 function renderQuestionStep() {
+  // Pre-compute visible (non-skipped) questions for consistent dots + progress text
+  const visibleQuestions = QUESTIONNAIRE.filter(qst => !qst.skipIf || !qst.skipIf(questionnaireAnswers));
+
   // Skip questions that don't apply based on previous answers
   const q = QUESTIONNAIRE[questionnaireStep];
   if (q.skipIf && q.skipIf(questionnaireAnswers)) {
@@ -2157,13 +2924,16 @@ function renderQuestionStep() {
     return;
   }
 
-  const dots = QUESTIONNAIRE.map((qst, i) => {
-    if (qst.skipIf && qst.skipIf(questionnaireAnswers)) return '';
+  // Find current position among visible questions
+  const currentVisibleIdx = visibleQuestions.indexOf(q);
+
+  const dots = visibleQuestions.map((qst, i) => {
+    const origIdx = QUESTIONNAIRE.indexOf(qst);
     let cls = 'step-dot';
-    if (i < questionnaireStep) cls += ' done';
-    if (i === questionnaireStep) cls += ' active';
+    if (origIdx < questionnaireStep) cls += ' done';
+    if (origIdx === questionnaireStep) cls += ' active';
     return `<span class="${cls}"></span>`;
-  }).filter(Boolean).join('');
+  }).join('');
 
   const options = q.options.map(opt => `
     <div class="card option-card" data-answer="${opt.id}">
@@ -2173,13 +2943,16 @@ function renderQuestionStep() {
   `).join('');
 
   app.innerHTML = `
-    <button class="theme-toggle" id="themeToggle" title="切换深色模式">🌙</button>
+    <button class="theme-toggle" id="themeToggle" title="切换深色模式" aria-label="切换深色模式">🌙</button>
     <button class="back-link" id="backHome">← 返回首页</button>
     <div class="step-indicator">${dots}</div>
     <div class="questionnaire-title">${q.title}</div>
     <div class="options-grid" id="optionsGrid">${options}</div>
     <div style="text-align:center;margin-top:16px">
-      <span style="font-size:.75rem;color:var(--gray-500)">步骤 ${questionnaireStep + 1} / ${QUESTIONNAIRE.length}</span>
+      <span style="font-size:.75rem;color:var(--gray-500)">步骤 ${currentVisibleIdx + 1} / ${visibleQuestions.length}</span>
+    </div>
+    <div style="text-align:center;padding:36px 0 20px;font-size:.6875rem;color:var(--gray-300)">
+      AI 搭档推荐助手 · 数据持续更新
     </div>
   `;
 
@@ -2220,30 +2993,53 @@ function finishQuestionnaire() {
 }
 
 // ========== RENDER RESULTS ==========
-function renderResults(scenario, fromQuestionnaire) {
+function renderResults(scenario, fromQuestionnaire, budgetMode) {
+  budgetMode = budgetMode || 'standard';
+  if (homeClickOutsideHandler) { document.removeEventListener('click', homeClickOutsideHandler); homeClickOutsideHandler = null; }
   currentView = 'results';
   syncHash(scenario.id);
+  trackScenarioView(scenario.id);
+  trackCoView(scenario.id);
 
-  const workflowHTML = scenario.workflow.map((w, i) => {
+  // Apply workflow overrides (fine-tune swaps)
+  const overrides = workflowOverrides[scenario.id] || {};
+  let workflow = resolveWorkflow(scenario, budgetMode);
+  let hasManualSwap = false;
+  if (Object.keys(overrides).length > 0) {
+    workflow = workflow.map((w, i) => {
+      if (overrides[i]) {
+        const newTool = PLATFORMS.find(p => p.id === overrides[i]);
+        if (newTool) {
+          hasManualSwap = true;
+          return { ...w, toolId: overrides[i], reason: w.reason + ' [已替换]' };
+        }
+      }
+      return w;
+    });
+  }
+  const isFreeMode = budgetMode === 'free';
+
+  const workflowHTML = workflow.map((w, i) => {
     const tool = PLATFORMS.find(p => p.id === w.toolId);
     if (!tool) return '';
     const b = getBadge(tool);
     return `
-      <div class="workflow-card" style="border-top-color:${getBorderColor(tool)}">
+      <div class="workflow-card" style="border-top-color:${getBorderColor(tool)};border-left-color:${getBorderColor(tool)}">
         <div class="step-num">步骤 ${i+1}</div>
         <div class="step-desc">${w.step}</div>
-        <div class="tool-name">
+        <div class="tool-name" data-step-idx="${i}" data-tool-id="${w.toolId}">
           <strong>${tool.name}</strong>
           <span class="badge ${b.cls}">${b.txt}</span>
+          <span class="swap-hint">🔄替换</span>
         </div>
         <div class="reason">💡 ${w.reason}</div>
       </div>
     `;
   }).join('');
 
-  // Alternatives
+  // Alternatives (only in standard mode)
   const altKeys = Object.keys(scenario.alternatives || {});
-  const hasAlternatives = altKeys.length > 0;
+  const hasAlternatives = altKeys.length > 0 && !isFreeMode;
   let altHTML = '';
   if (hasAlternatives) {
     altHTML = altKeys.map(toolId => {
@@ -2267,8 +3063,8 @@ function renderResults(scenario, fromQuestionnaire) {
     }).join('');
   }
 
-  // Also useful
-  const alsoUseful = getAlsoUseful(scenario);
+  // Also useful (pass resolved workflow IDs so free-mode swaps are excluded)
+  const alsoUseful = getAlsoUseful(scenario, new Set(workflow.map(w => w.toolId)));
   const alsoHTML = alsoUseful.map(p => {
     const b = getBadge(p, true);
     return `
@@ -2280,20 +3076,31 @@ function renderResults(scenario, fromQuestionnaire) {
   `; }).join('');
 
   // Build copy text
-  const copyText = `【AI 搭档推荐】${scenario.scenario} — ${scenario.cost}\n\n` +
-    scenario.workflow.map((w,i) => {
+  const copyText = `【AI 搭档推荐】${scenario.scenario} — ${isFreeMode ? '全免费方案' : scenario.cost}\n\n` +
+    workflow.map((w,i) => {
       const tool = PLATFORMS.find(p => p.id === w.toolId);
       return `${i+1}. ${w.step}\n   平台：${tool?.name||w.toolId} (${tool?.url||''})\n   理由：${w.reason}`;
     }).join('\n\n');
 
+  // Check if free mode actually changes anything (avoid redundant resolveWorkflow)
+  const hasFreeSwap = isFreeMode ? workflow._hasFreeSwap
+    : scenario.workflow.some(w => findFreeAlt(w.toolId, scenario) !== w.toolId);
+  const showCostBar = hasFreeSwap || isFreeMode || hasManualSwap;
+
   app.innerHTML = `
-    <button class="theme-toggle" id="themeToggle" title="切换深色模式">🌙</button>
+    <button class="theme-toggle" id="themeToggle" title="切换深色模式" aria-label="切换深色模式">🌙</button>
     <button class="back-link" id="backHome">← 返回首页</button>
     <div class="result-header">
       <h2>${scenario.scenario}</h2>
       <div style="font-size:.8125rem;color:var(--gray-500);margin-top:4px">${scenario.description}</div>
-      <span class="cost-badge">预估成本：${scenario.cost}</span>
     </div>
+
+    ${showCostBar ? `
+    <div class="cost-mode-inline" id="costModeBar">
+      <span class="cost-label">费用</span>
+      <button class="${!isFreeMode ? 'active' : ''}" data-mode="standard">标准${!isFreeMode ? ' · '+scenario.cost : ''}</button><button class="${isFreeMode ? 'active' : ''}" data-mode="free">免费</button>
+    </div>
+    ` : `<div style="font-size:.8125rem;color:var(--gray-500);margin-bottom:16px">预估成本：${scenario.cost}</div>`}
 
     <section class="result-section">
       <div class="section-title">推荐工作流</div>
@@ -2301,12 +3108,15 @@ function renderResults(scenario, fromQuestionnaire) {
     </section>
 
     <section class="result-section">
-      <div class="section-title">费用明细</div>
-      ${(() => { const cb = renderCostBreakdown(scenario); scenario._estimatedCost = cb.estimate; return cb.html; })()}
+      <div class="cost-toggle" id="costToggle">费用明细</div>
+      <div class="cost-content" id="costContent">
+        ${(() => renderCostBreakdown(scenario, isFreeMode ? workflow : null).html)()}
+      </div>
     </section>
 
     <div class="btn-group">
       <button class="btn btn-primary" id="copyBtn">复制方案</button>
+      ${EXPORT_PLATFORMS.map(p => `<button class="btn btn-outline btn-export" data-platform="${p.id}">${p.label}</button>`).join('')}
       ${fromQuestionnaire ? `<button class="btn btn-outline" id="retryQuestionnaire">重新选择</button>` : ''}
     </div>
 
@@ -2321,14 +3131,14 @@ function renderResults(scenario, fromQuestionnaire) {
       <div class="compare-toggle" id="compareToggle">同类平台对比</div>
       ${renderCompareTable(
         (() => {
-          const allTools = scenario.workflow.map(w => PLATFORMS.find(p => p.id === w.toolId)).filter(Boolean);
+          const allTools = workflow.map(w => PLATFORMS.find(p => p.id === w.toolId)).filter(Boolean);
           const mainTool = allTools[0];
           if (!mainTool) return [];
           const similar = getSimilarPlatforms(mainTool, 3);
           if (!similar.find(s => s.id === mainTool.id)) similar.unshift(mainTool);
           return [mainTool, ...similar.filter(s => s.id !== mainTool.id)];
         })(),
-        scenario.workflow[0]?.toolId
+        workflow[0]?.toolId
       )}
     </section>
 
@@ -2338,24 +3148,72 @@ function renderResults(scenario, fromQuestionnaire) {
       <div class="also-scroll">${alsoHTML}</div>
     </section>
     ` : ''}
+    ${(() => {
+      const related = getRelatedScenarios(scenario.id, 4);
+      if (related.length === 0) return '';
+      return `
+    <section class="result-section also-useful">
+      <h3>相关场景</h3>
+      <div class="scenario-list" id="relatedScenarios">${related.map(s => `
+        <div class="scenario-item" data-id="${s.id}">
+          <div>
+            <div class="scenario-name">${s.scenario}</div>
+            <div class="scenario-tags">${s.tags.slice(0,3).join(' · ')}</div>
+          </div>
+          <span style="color:var(--gray-300)">→</span>
+        </div>
+      `).join('')}</div>
+    </section>`; })()}
+    <div style="text-align:center;padding:36px 0 20px;font-size:.6875rem;color:var(--gray-300)">
+      AI 搭档推荐助手 · 数据持续更新
+    </div>
   `;
 
   // Events
   document.getElementById('backHome').addEventListener('click', renderHome);
   document.getElementById('copyBtn').addEventListener('click', () => {
-    navigator.clipboard.writeText(copyText).then(() => {
-      showToast('✅ 方案已复制到剪贴板');
-    }).catch(() => {
-      showToast('⚠️ 复制失败，请手动选择');
+    safeCopy(copyText, '✅ 方案已复制到剪贴板');
+  });
+
+  document.querySelectorAll('.btn-export').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const platId = btn.dataset.platform;
+      const plat = EXPORT_PLATFORMS.find(p => p.id === platId);
+      const prompt = generateBotPrompt(workflow, scenario.scenario, platId);
+      safeCopy(prompt, '✅ 提示词已复制，' + (plat ? plat.hint : ''));
     });
   });
   document.getElementById('retryQuestionnaire')?.addEventListener('click', () => renderQuestionnaire());
+
+  // Cost mode toggle
+  const costBar = document.getElementById('costModeBar');
+  if (costBar) {
+    costBar.addEventListener('click', e => {
+      const chip = e.target.closest('button[data-mode]');
+      if (!chip) return;
+      const mode = chip.dataset.mode;
+      if (mode !== budgetMode) {
+        renderResults(scenario, fromQuestionnaire, mode);
+      }
+    });
+  }
+
+  const costToggle = document.getElementById('costToggle');
+  const costContent = document.getElementById('costContent');
+  if (costToggle && costContent) {
+    costToggle.addEventListener('click', () => {
+      const isOpen = costContent.classList.toggle('open');
+      costToggle.classList.toggle('open', isOpen);
+      costToggle.textContent = isOpen ? '收起费用明细' : '费用明细';
+    });
+  }
 
   const altToggle = document.getElementById('altToggle');
   const altContent = document.getElementById('altContent');
   if (altToggle && altContent) {
     altToggle.addEventListener('click', () => {
       const isOpen = altContent.classList.toggle('open');
+      altToggle.classList.toggle('open', isOpen);
       altToggle.textContent = isOpen ? '收起替代方案' : '查看替代方案';
     });
   }
@@ -2365,11 +3223,345 @@ function renderResults(scenario, fromQuestionnaire) {
   if (compareToggle && compareContent) {
     compareToggle.addEventListener('click', () => {
       const isOpen = compareContent.classList.toggle('open');
+      compareToggle.classList.toggle('open', isOpen);
       compareToggle.textContent = isOpen ? '收起对比' : '同类平台对比';
     });
   }
 
+  // Event: related scenarios
+  const relatedScenariosEl = document.getElementById('relatedScenarios');
+  if (relatedScenariosEl) {
+    relatedScenariosEl.addEventListener('click', e => {
+      const item = e.target.closest('.scenario-item');
+      if (item) {
+        const scenario = SCENARIOS.find(s => s.id === item.dataset.id);
+        if (scenario) renderResults(scenario);
+      }
+    });
+  }
+
+  // Fine-tune: click tool name to swap platform
+  if (resultsFineTuneHandler) app.removeEventListener('click', resultsFineTuneHandler);
+  resultsFineTuneHandler = function(e) {
+    const toolName = e.target.closest('.workflow-card .tool-name');
+    // Close any open picker when clicking outside
+    if (!toolName) {
+      const openPicker = document.querySelector('.inline-swap');
+      if (openPicker && !e.target.closest('.inline-swap')) {
+        openPicker.remove();
+      }
+      return;
+    }
+
+    const stepIdx = parseInt(toolName.dataset.stepIdx, 10);
+    // Toggle: clicking same tool-name again closes picker
+    const existingPicker = toolName.parentElement.querySelector('.inline-swap');
+    if (existingPicker) { existingPicker.remove(); return; }
+
+    // Close other pickers
+    document.querySelectorAll('.inline-swap').forEach(p => p.remove());
+
+    const currentToolId = toolName.dataset.toolId;
+    const currentTool = PLATFORMS.find(p => p.id === currentToolId);
+
+    // Build alternatives: scenario alternatives + same-category with tag overlap
+    const scenarioAltIds = (scenario.alternatives || {})[currentToolId] || [];
+    const scenarioAlts = scenarioAltIds.map(id => PLATFORMS.find(p => p.id === id)).filter(Boolean);
+
+    const sameCat = currentTool ? PLATFORMS.filter(p =>
+      p.id !== currentToolId &&
+      p.category === currentTool.category &&
+      p.tags.some(t => (currentTool.tags || []).includes(t)) &&
+      !scenarioAltIds.includes(p.id)
+    ).slice(0, 5) : [];
+
+    const allAlts = [...scenarioAlts, ...sameCat].slice(0, 6);
+    if (allAlts.length === 0) return;
+
+    const pickerHTML = `
+      <div class="inline-swap">
+        <div class="inline-swap-label">替换「${currentTool?.name || currentToolId}」为：</div>
+        ${allAlts.map(alt => {
+          const b = getBadge(alt);
+          return `<div class="plat-pick-item" data-plat-id="${alt.id}">
+            <span>${alt.name}</span>
+            <span class="badge ${b.cls}" style="font-size:.6875rem">${b.txt}</span>
+          </div>`;
+        }).join('')}
+        <div class="keep-current">保持当前</div>
+      </div>
+    `;
+
+    toolName.insertAdjacentHTML('afterend', pickerHTML);
+    const picker = toolName.nextElementSibling;
+
+    // Picker click handler
+    picker.addEventListener('click', pe => {
+      const item = pe.target.closest('.plat-pick-item');
+      if (item) {
+        const newToolId = item.dataset.platId;
+        if (!workflowOverrides[scenario.id]) workflowOverrides[scenario.id] = {};
+        // If reverting to original workflow step tool, remove override
+        const origToolId = scenario.workflow[stepIdx]?.toolId;
+        if (newToolId === origToolId && resolveWorkflow(scenario, budgetMode)[stepIdx]?.toolId === origToolId) {
+          delete workflowOverrides[scenario.id][stepIdx];
+        } else {
+          workflowOverrides[scenario.id][stepIdx] = newToolId;
+        }
+        renderResults(scenario, fromQuestionnaire, budgetMode);
+        return;
+      }
+      if (pe.target.closest('.keep-current')) {
+        picker.remove();
+      }
+    });
+  };
+  app.addEventListener('click', resultsFineTuneHandler);
+
   updateThemeIcon();
+}
+
+// ========== RENDER DIY BUILDER ==========
+function renderDiyBuilder(initialSteps) {
+  if (homeClickOutsideHandler) { document.removeEventListener('click', homeClickOutsideHandler); homeClickOutsideHandler = null; }
+  if (resultsFineTuneHandler) { app.removeEventListener('click', resultsFineTuneHandler); resultsFineTuneHandler = null; }
+  currentView = 'diy';
+  history.replaceState(null, '', window.location.pathname);
+  const steps = initialSteps || [{ name: '', toolId: null }];
+  let pickerCloseHandler = null;
+
+  // Event delegation for platform picker (bound on app, survives re-renders)
+  if (diyPickerPlatHandler) app.removeEventListener('click', diyPickerPlatHandler);
+  diyPickerPlatHandler = e => {
+    const item = e.target.closest('.plat-pick-item');
+    if (!item) return;
+    const idx = parseInt(item.dataset.stepIdx, 10);
+    const platId = item.dataset.platId;
+    steps[idx].toolId = platId;
+    render();
+  };
+  app.addEventListener('click', diyPickerPlatHandler);
+
+  function render() {
+    const stepsHTML = steps.map((step, i) => {
+      const tool = step.toolId ? PLATFORMS.find(p => p.id === step.toolId) : null;
+      const b = tool ? getBadge(tool) : null;
+      return `
+      <div class="diy-step-card">
+        <div class="diy-step-row">
+          <input
+            class="diy-step-name-input"
+            placeholder="步骤 ${i+1} 名称，如「写报告初稿」"
+            value="${escapeHtml(step.name)}"
+            data-step-idx="${i}"
+            id="stepName${i}"
+          >
+          <div class="diy-step-platform-btn${tool ? ' filled' : ''}" id="platBtn${i}" data-step-idx="${i}">
+            ${tool
+              ? `<span class="plat-name">${tool.name}</span><span class="badge ${b.cls} plat-badge">${b.txt}</span>`
+              : '点击选择平台 →'}
+          </div>
+          <div class="plat-pick-panel" id="platPanel${i}">
+            <div class="plat-pick-search">
+              <input type="text" placeholder="搜索平台..." id="platSearch${i}" data-step-idx="${i}">
+            </div>
+            <div id="platList${i}">${renderPlatPickList(i, '')}</div>
+          </div>
+        </div>
+        <span class="diy-step-num">${String.fromCodePoint(9312 + i)}</span>
+        ${steps.length > 1 ? `<button class="diy-step-remove" data-step-idx="${i}" title="删除此步骤">×</button>` : ''}
+      </div>`;
+    }).join('');
+
+    // Calculate cost
+    const costs = steps.map(s => {
+      if (!s.toolId) return 'free';
+      const t = PLATFORMS.find(p => p.id === s.toolId);
+      return t ? t.cost : 'free';
+    });
+    const hasHigh = costs.includes('high');
+    const hasMedium = costs.includes('medium');
+    const hasCheap = costs.includes('cheap');
+    const costLabel = hasHigh ? '¥100-300/月' : hasMedium ? '¥50-200/月' : hasCheap ? '¥0-50/月' : '免费';
+    const filledCount = steps.filter(s => s.toolId).length;
+
+    // Copy text
+    const copyText = steps.some(s => s.name || s.toolId) ?
+      `【自定义AI搭档】\n\n` +
+      steps.map((s, i) => {
+        const t = s.toolId ? PLATFORMS.find(p => p.id === s.toolId) : null;
+        return `${i+1}. ${s.name || '步骤 '+(i+1)}\n   平台：${t?.name||'待选'} (${t?.url||''})`;
+      }).join('\n\n') +
+      `\n\n预估月费：${costLabel}` : '';
+
+    app.innerHTML = `
+      <button class="theme-toggle" id="themeToggle" title="切换深色模式" aria-label="切换深色模式">🌙</button>
+      <button class="back-link" id="backHome">← 返回首页</button>
+      <div class="diy-header">
+        <h2>自定义搭配</h2>
+        <p>自由组合平台，打造专属工作流</p>
+      </div>
+      <div class="diy-steps" id="diySteps">${stepsHTML}</div>
+      <button class="btn btn-outline" id="addStep" style="width:100%">+ 添加步骤</button>
+      <div class="diy-summary">
+        <span class="summary-cost">已选 <strong>${filledCount}</strong> 个平台 · 预估月费 <strong>${costLabel}</strong></span>
+        <span style="display:flex;gap:8px">
+          <button class="btn btn-primary" id="copyDiy"${filledCount === 0 ? ' disabled style="opacity:.4;pointer-events:none"' : ''}>复制方案</button>
+          ${EXPORT_PLATFORMS.map(p => `<button class="btn btn-outline btn-export" data-platform="${p.id}"${filledCount === 0 ? ' disabled style="opacity:.4;pointer-events:none"' : ''}>${p.label}</button>`).join('')}
+        </span>
+      </div>
+      <div style="text-align:center;padding:36px 0 20px;font-size:.6875rem;color:var(--gray-300)">
+        AI 搭档推荐助手 · 数据持续更新
+      </div>
+    `;
+
+    // Event: back
+    document.getElementById('backHome').addEventListener('click', renderHome);
+
+    // Event: step name input
+    steps.forEach((s, i) => {
+      const input = document.getElementById('stepName' + i);
+      if (input) {
+        input.addEventListener('input', e => {
+          steps[i].name = e.target.value;
+        });
+      }
+    });
+
+    // Event: platform button toggle picker
+    steps.forEach((s, i) => {
+      const btn = document.getElementById('platBtn' + i);
+      const panel = document.getElementById('platPanel' + i);
+      const searchInput = document.getElementById('platSearch' + i);
+      if (btn && panel) {
+        btn.addEventListener('click', () => {
+          // Close all other panels
+          document.querySelectorAll('.plat-pick-panel.open').forEach(p => {
+            if (p !== panel) p.classList.remove('open');
+          });
+          panel.classList.toggle('open');
+          if (panel.classList.contains('open') && searchInput) {
+            setTimeout(() => searchInput.focus(), 50);
+          }
+        });
+      }
+      // Search within picker
+      if (searchInput) {
+        searchInput.addEventListener('input', e => {
+          const list = document.getElementById('platList' + i);
+          if (list) list.innerHTML = renderPlatPickList(i, e.target.value);
+        });
+        // Prevent panel close when typing
+        searchInput.addEventListener('click', e => e.stopPropagation());
+      }
+    });
+
+    // Event: close picker on click outside (remove old to prevent leak)
+    if (pickerCloseHandler) document.removeEventListener('click', pickerCloseHandler);
+    pickerCloseHandler = e => {
+      if (!e.target.closest('.diy-step-card')) {
+        document.querySelectorAll('.plat-pick-panel.open').forEach(p => p.classList.remove('open'));
+      }
+    };
+    document.addEventListener('click', pickerCloseHandler);
+
+    // Event: remove step
+    document.querySelectorAll('.diy-step-remove').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const idx = parseInt(this.dataset.stepIdx);
+        steps.splice(idx, 1);
+        render();
+      });
+    });
+
+    // Event: add step
+    document.getElementById('addStep').addEventListener('click', () => {
+      steps.push({ name: '', toolId: null });
+      render();
+    });
+
+    // Event: copy
+    const copyBtn = document.getElementById('copyDiy');
+    if (copyBtn && filledCount > 0) {
+      copyBtn.addEventListener('click', () => {
+        safeCopy(copyText, '✅ 方案已复制到剪贴板');
+      });
+    }
+
+    // Event: export to bot platforms
+    if (filledCount > 0) {
+      document.querySelectorAll('.btn-export').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const platId = btn.dataset.platform;
+          const plat = EXPORT_PLATFORMS.find(p => p.id === platId);
+          const cozeWorkflow = steps.filter(s => s.name || s.toolId).map((s, i) => ({
+            step: s.name || '步骤' + (i+1),
+            toolId: s.toolId,
+            reason: s.toolId ? (PLATFORMS.find(p => p.id === s.toolId)?.strengths?.slice(0,3).join(' · ') || '') : ''
+          }));
+          const prompt = generateBotPrompt(cozeWorkflow, '自定义AI工作流', platId);
+          safeCopy(prompt, '✅ 提示词已复制，' + (plat ? plat.hint : ''));
+        });
+      });
+    }
+
+    updateThemeIcon();
+    // Sync DIY steps to URL hash for sharing
+    const filled = steps.filter(s => s.name || s.toolId);
+    if (filled.length > 0) {
+      history.replaceState(null, '', encodeDiyHash(steps));
+    } else {
+      history.replaceState(null, '', window.location.pathname);
+    }
+  }
+
+  function renderPlatPickList(stepIdx, filter) {
+    const kw = (filter || '').trim().toLowerCase();
+    // Group platforms by category
+    const groups = {};
+    PLATFORMS.forEach(p => {
+      if (kw) {
+        const match = p.name.toLowerCase().includes(kw) ||
+          p.vendor.toLowerCase().includes(kw) ||
+          p.tags.some(t => t.toLowerCase().includes(kw)) ||
+          p.category.toLowerCase().includes(kw);
+        if (!match) return;
+      }
+      if (!groups[p.category]) groups[p.category] = [];
+      groups[p.category].push(p);
+    });
+
+    const currentToolId = steps[stepIdx].toolId;
+    let html = '';
+    for (const [cat, plats] of Object.entries(groups)) {
+      html += `<div class="plat-pick-group-label">${cat}</div>`;
+      plats.forEach(p => {
+        const b = getBadge(p, true);
+        const selected = p.id === currentToolId;
+        html += `<div class="plat-pick-item${selected ? ' selected' : ''}" data-step-idx="${stepIdx}" data-plat-id="${p.id}">
+          <span>${p.name}</span>
+          <span class="badge ${b.cls}">${b.txt}</span>
+        </div>`;
+      });
+    }
+    if (!html) html = '<div style="padding:16px;text-align:center;color:var(--gray-500);font-size:.8125rem">无匹配平台</div>';
+    return html;
+  }
+
+  render();
+}
+
+// ========== CLIPBOARD (safe wrapper) ==========
+function safeCopy(text, successMsg) {
+  if (!navigator.clipboard) {
+    showToast('⚠️ 当前环境不支持剪贴板，请手动复制');
+    return;
+  }
+  navigator.clipboard.writeText(text).then(() => {
+    showToast(successMsg);
+  }).catch(() => {
+    showToast('⚠️ 复制失败，请手动选择');
+  });
 }
 
 // ========== TOAST ==========
@@ -2383,19 +3575,31 @@ function showToast(msg) {
 }
 
 // ========== THEME ==========
+function safeStorage(method, key, value) {
+  try {
+    if (method === 'get') return localStorage.getItem(key);
+    if (method === 'set') { localStorage.setItem(key, value); return true; }
+  } catch (e) { /* private browsing — silently ignore */ }
+  return null;
+}
 function initTheme() {
-  const saved = localStorage.getItem('theme');
+  const saved = safeStorage('get', 'theme');
+  themeUserSet = !!saved;
   const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
   const theme = saved || (prefersDark ? 'dark' : 'light');
   applyTheme(theme);
+  // Respond to OS-level theme changes (only when user hasn't manually toggled)
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+    if (!themeUserSet) applyTheme(e.matches ? 'dark' : 'light');
+  });
 }
 function applyTheme(theme) {
   if (theme === 'dark') {
     document.documentElement.setAttribute('data-theme', 'dark');
-    localStorage.setItem('theme', 'dark');
+    safeStorage('set', 'theme', 'dark');
   } else {
     document.documentElement.removeAttribute('data-theme');
-    localStorage.setItem('theme', 'light');
+    safeStorage('set', 'theme', 'light');
   }
   updateThemeIcon();
 }
@@ -2407,6 +3611,7 @@ function updateThemeIcon() {
   }
 }
 function toggleTheme() {
+  themeUserSet = true;
   const isDark = document.documentElement.hasAttribute('data-theme');
   applyTheme(isDark ? 'light' : 'dark');
 }
@@ -2419,11 +3624,34 @@ function syncHash(scenarioId) {
 }
 function loadFromHash() {
   const hash = window.location.hash.slice(1);
-  if (hash) {
-    const scenario = SCENARIOS.find(s => s.id === hash);
-    if (scenario) return scenario;
+  if (!hash) return null;
+  // DIY sharing link
+  if (hash.startsWith('diy=')) {
+    try {
+      const encoded = hash.slice(4);
+      if (!encoded) return { type: 'diy', steps: [] };
+      const steps = encoded.split(',').map(part => {
+        const sep = part.indexOf('~');
+        const name = sep >= 0 ? decodeURIComponent(part.slice(0, sep)) : '';
+        const toolId = sep >= 0 ? decodeURIComponent(part.slice(sep + 1)) : '';
+        return { name: name || '', toolId: toolId || null };
+      });
+      return { type: 'diy', steps };
+    } catch (e) { return null; }
   }
+  // Scenario hash
+  const scenario = SCENARIOS.find(s => s.id === hash);
+  if (scenario) return { type: 'scenario', scenario };
   return null;
+}
+
+function encodeDiyHash(steps) {
+  const parts = steps.map(s => {
+    const name = encodeURIComponent((s.name || '').trim());
+    const toolId = encodeURIComponent(s.toolId || '');
+    return name + '~' + toolId;
+  });
+  return '#diy=' + parts.join(',');
 }
 
 // ========== KEYBOARD SHORTCUTS ==========
@@ -2433,15 +3661,27 @@ document.addEventListener('keydown', e => {
     document.getElementById('searchInput')?.focus();
   }
   if (e.key === 'Escape' && currentView !== 'home') {
+    // In DIY: close open picker panels first, only go home if none open
+    if (currentView === 'diy') {
+      const openPanels = document.querySelectorAll('.plat-pick-panel.open');
+      if (openPanels.length > 0) {
+        openPanels.forEach(p => p.classList.remove('open'));
+        return;
+      }
+    }
     renderHome();
   }
 });
 
 // ========== INIT ==========
 initTheme();
-const hashScenario = loadFromHash();
-if (hashScenario) {
-  renderResults(hashScenario);
+const hashResult = loadFromHash();
+if (hashResult) {
+  if (hashResult.type === 'diy') {
+    renderDiyBuilder(hashResult.steps.length > 0 ? hashResult.steps : null);
+  } else if (hashResult.type === 'scenario') {
+    renderResults(hashResult.scenario);
+  }
 } else {
   renderHome();
 }
